@@ -1,3 +1,36 @@
 <resources>
     <string name="app_name">LapanganKu</string>
+    <string name="login">Masuk</string>
+    <string name="register">Daftar Akun</string>
+    <string name="logout">Keluar</string>
+    <string name="nama_lengkap">Nama Lengkap</string>
+    <string name="email">Email</string>
+    <string name="no_hp">Nomor HP</string>
+    <string name="password">Password</string>
+    <string name="belum_punya_akun">Belum punya akun? Daftar</string>
+    <string name="sudah_punya_akun">Sudah punya akun? Masuk</string>
+    <string name="registrasi_berhasil">Registrasi berhasil, silakan masuk</string>
+    <string name="memproses">Memproses...</string>
+    <string name="kembali">Kembali</string>
+    <string name="coba_lagi">Coba Lagi</string>
+    <string name="batal">Batal</string>
+    <string name="ya">Ya</string>
+    <string name="tidak">Tidak</string>
+    <string name="perhatian">Konfirmasi</string>
+    <string name="tanya_logout">Apakah Anda yakin ingin keluar dari akun ini?</string>
+
+    <!-- Judul Halaman & Tab Navigasi -->
+    <string name="tab_beranda">Beranda</string>
+    <string name="tab_booking">Booking</string>
+    <string name="tab_profil">Profil</string>
+    <string name="tab_lapangan">Lapangan</string>
+    <string name="tab_slot">Slot</string>
+    <string name="tab_pembayaran">Bayar</string>
+    <string name="judul_admin_lapangan">Kelola Lapangan</string>
+    <string name="judul_admin_slot">Kelola Slot Jadwal</string>
+    <string name="judul_admin_booking">Kelola Booking</string>
+    <string name="judul_admin_pembayaran">Verifikasi Pembayaran</string>
+    <string name="judul_detail_lapangan">Detail Lapangan</string>
+    <string name="judul_tambah_lapangan">Tambah Lapangan</string>
+    <string name="judul_edit_lapangan">Ubah Lapangan</string>
 </resources>
