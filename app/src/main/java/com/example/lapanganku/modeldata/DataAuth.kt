@@ -19,3 +19,9 @@ data class RegisterRequest(
     @SerialName("no_hp") val noHp: String,
     val password: String
 )
+
+@Serializable
+data class RegisterData(
+    val user: DataUser
+)
+
