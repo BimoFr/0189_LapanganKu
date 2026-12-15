@@ -1,0 +1,13 @@
+package com.example.lapanganku.modeldata
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+@Serializable
+data class DataUser(
+    val id: Int = 0,
+    val nama: String = "",
+    val email: String = "",
+    @SerialName("no_hp") val noHp: String = "",
+    val role: String = "pelanggan"
+)
