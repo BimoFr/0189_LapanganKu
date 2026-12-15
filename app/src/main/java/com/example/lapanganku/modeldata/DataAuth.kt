@@ -44,3 +44,11 @@ data class LoginData(
 data class RefreshTokenRequest(
     @SerialName("refresh_token") val refreshToken: String
 )
+
+@Serializable
+data class RefreshTokenData(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("token_type") val tokenType: String = "Bearer",
+    @SerialName("expires_in") val expiresIn: Int = 900,
+    val user: DataUser
+)
