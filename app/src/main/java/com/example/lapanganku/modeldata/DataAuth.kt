@@ -39,3 +39,8 @@ data class LoginData(
     @SerialName("expires_in") val expiresIn: Int = 900,
     val user: DataUser
 )
+
+@Serializable
+data class RefreshTokenRequest(
+    @SerialName("refresh_token") val refreshToken: String
+)
