@@ -11,3 +11,11 @@ data class DataUser(
     @SerialName("no_hp") val noHp: String = "",
     val role: String = "pelanggan"
 )
+
+@Serializable
+data class RegisterRequest(
+    val nama: String,
+    val email: String,
+    @SerialName("no_hp") val noHp: String,
+    val password: String
+)
