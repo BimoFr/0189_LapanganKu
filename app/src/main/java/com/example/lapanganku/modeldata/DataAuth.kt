@@ -30,3 +30,12 @@ data class LoginRequest(
     val email: String,
     val password: String
 )
+
+@Serializable
+data class LoginData(
+    @SerialName("access_token") val accessToken: String,
+    @SerialName("refresh_token") val refreshToken: String,
+    @SerialName("token_type") val tokenType: String = "Bearer",
+    @SerialName("expires_in") val expiresIn: Int = 900,
+    val user: DataUser
+)
