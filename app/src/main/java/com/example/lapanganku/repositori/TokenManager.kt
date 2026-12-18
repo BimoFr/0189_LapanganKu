@@ -22,3 +22,37 @@ data class SesiPengguna(
     val accessToken: String,
     val refreshToken: String
 )
+
+class TokenManager(private val context: Context) {
+
+    companion object {
+        private val KEY_USER_ID = intPreferencesKey("user_id")
+        private val KEY_NAMA = stringPreferencesKey("nama")
+        private val KEY_EMAIL = stringPreferencesKey("email")
+        private val KEY_NO_HP = stringPreferencesKey("no_hp")
+        private val KEY_ROLE = stringPreferencesKey("role")
+        private val KEY_ACCESS_TOKEN = stringPreferencesKey("access_token")
+        private val KEY_REFRESH_TOKEN = stringPreferencesKey("refresh_token")
+    }
+
+    val sesiFlow: Flow<SesiPengguna?> = context.dataStore.data.map { prefs ->
+        val accessToken = prefs[KEY_ACCESS_TOKEN]
+        val refreshToken = prefs[KEY_REFRESH_TOKEN]
+        val role = prefs[KEY_ROLE]
+        val userId = prefs[KEY_USER_ID]
+
+        if (accessToken.isNullOrBlank() || refreshToken.isNullOrBlank() || role.isNullOrBlank() || userId == null) {
+            null
+        } else {
+            SesiPengguna(
+                userId = userId,
+                nama = prefs[KEY_NAMA].orEmpty(),
+                email = prefs[KEY_EMAIL].orEmpty(),
+                noHp = prefs[KEY_NO_HP].orEmpty(),
+                role = role,
+                accessToken = accessToken,
+                refreshToken = refreshToken
+            )
+        }
+    }
+}
