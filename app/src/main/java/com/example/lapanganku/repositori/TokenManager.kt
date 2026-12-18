@@ -63,4 +63,36 @@ class TokenManager(private val context: Context) {
 
     suspend fun ambilRefreshToken(): String? =
         context.dataStore.data.map { it[KEY_REFRESH_TOKEN] }.first()
+
+    suspend fun simpanSesi(
+        userId: Int,
+        nama: String,
+        email: String,
+        noHp: String,
+        role: String,
+        accessToken: String,
+        refreshToken: String
+    ) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_USER_ID] = userId
+            prefs[KEY_NAMA] = nama
+            prefs[KEY_EMAIL] = email
+            prefs[KEY_NO_HP] = noHp
+            prefs[KEY_ROLE] = role
+            prefs[KEY_ACCESS_TOKEN] = accessToken
+            prefs[KEY_REFRESH_TOKEN] = refreshToken
+        }
+    }
+
+    suspend fun perbaruiAccessToken(accessTokenBaru: String) {
+        context.dataStore.edit { prefs ->
+            prefs[KEY_ACCESS_TOKEN] = accessTokenBaru
+        }
+    }
+
+    suspend fun hapusSesi() {
+        context.dataStore.edit { prefs ->
+            prefs.clear()
+        }
+    }
 }
