@@ -24,3 +24,9 @@ object KonfigurasiApi {
         return "$BASE_HOST$pathBersih"
     }
 }
+
+interface ContainerApp {
+    val tokenManager: TokenManager
+    val repositoriAuth: RepositoriAuth
+    val retrofitTerproteksi: Retrofit
+}
