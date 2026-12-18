@@ -84,3 +84,12 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         JaringanRepositoriAuth(serviceApiAuth, tokenManager)
     }
 }
+
+class AplikasiLapanganKu : Application() {
+    lateinit var container: ContainerApp
+
+    override fun onCreate() {
+        super.onCreate()
+        this.container = DefaultContainerApp(this)
+    }
+}
