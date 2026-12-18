@@ -30,3 +30,57 @@ interface ContainerApp {
     val repositoriAuth: RepositoriAuth
     val retrofitTerproteksi: Retrofit
 }
+
+class DefaultContainerApp(context: Context) : ContainerApp {
+
+    private val jsonConfig = Json {
+        ignoreUnknownKeys = true
+        coerceInputValues = true
+        prettyPrint = true
+        isLenient = true
+    }
+
+    override val tokenManager: TokenManager = TokenManager(context.applicationContext)
+
+    private val logging = HttpLoggingInterceptor().apply {
+        level = HttpLoggingInterceptor.Level.BODY
+    }
+
+    private val klienAuth = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(20, TimeUnit.SECONDS)
+        .addInterceptor(logging)
+        .build()
+
+    private val retrofitAuth: Retrofit = Retrofit.Builder()
+        .baseUrl(KonfigurasiApi.BASE_URL)
+        .addConverterFactory(jsonConfig.asConverterFactory("application/json".toMediaType()))
+        .client(klienAuth)
+        .build()
+
+    private val serviceApiAuth: ServiceApiAuth by lazy {
+        retrofitAuth.create(ServiceApiAuth::class.java)
+    }
+
+    private val klienTerproteksi = OkHttpClient.Builder()
+        .connectTimeout(15, TimeUnit.SECONDS)
+        .readTimeout(20, TimeUnit.SECONDS)
+        .writeTimeout(30, TimeUnit.SECONDS)
+        .addInterceptor(AuthInterceptor(tokenManager))
+        .authenticator(TokenAuthenticator(tokenManager, serviceApiAuth))
+        .addInterceptor(logging)
+        .build()
+
+    override val retrofitTerproteksi: Retrofit by lazy {
+        Retrofit.Builder()
+            .baseUrl(KonfigurasiApi.BASE_URL)
+            .addConverterFactory(jsonConfig.asConverterFactory("application/json".toMediaType()))
+            .client(klienTerproteksi)
+            .build()
+    }
+
+    override val repositoriAuth: RepositoriAuth by lazy {
+        JaringanRepositoriAuth(serviceApiAuth, tokenManager)
+    }
+}
