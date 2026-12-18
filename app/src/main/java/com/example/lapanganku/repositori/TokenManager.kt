@@ -55,4 +55,12 @@ class TokenManager(private val context: Context) {
             )
         }
     }
+
+    suspend fun ambilSesi(): SesiPengguna? = sesiFlow.first()
+
+    suspend fun ambilAccessToken(): String? =
+        context.dataStore.data.map { it[KEY_ACCESS_TOKEN] }.first()
+
+    suspend fun ambilRefreshToken(): String? =
+        context.dataStore.data.map { it[KEY_REFRESH_TOKEN] }.first()
 }
