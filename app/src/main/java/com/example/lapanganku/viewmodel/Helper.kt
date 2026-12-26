@@ -66,3 +66,19 @@ fun formatJam(jam: String?): String {
     if (jam.isNullOrBlank()) return "-"
     return if (jam.length >= 5) jam.substring(0, 5) else jam
 }
+
+private val daftarBulan = listOf(
+    "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+    "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+)
+
+fun formatTanggal(tanggal: String?): String {
+    if (tanggal.isNullOrBlank()) return "-"
+    val bagian = tanggal.take(10).split("-")
+    if (bagian.size != 3) return tanggal
+    val tahun = bagian[0]
+    val indeksBulan = bagian[1].toIntOrNull()?.minus(1) ?: return tanggal
+    val hari = bagian[2].toIntOrNull() ?: return tanggal
+    if (indeksBulan !in 0..11) return tanggal
+    return "$hari ${daftarBulan[indeksBulan]} $tahun"
+}
