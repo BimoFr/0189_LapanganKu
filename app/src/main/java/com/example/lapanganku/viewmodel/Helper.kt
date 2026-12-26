@@ -58,3 +58,11 @@ fun pesanDariException(e: Throwable): String = when (e) {
     is IOException -> "Gangguan jaringan, periksa koneksi internet Anda"
     else -> "Terjadi kesalahan: ${e.localizedMessage ?: "tidak diketahui"}"
 }
+
+fun formatRupiah(harga: Int): String =
+    "Rp " + NumberFormat.getNumberInstance(Locale.forLanguageTag("id-ID")).format(harga)
+
+fun formatJam(jam: String?): String {
+    if (jam.isNullOrBlank()) return "-"
+    return if (jam.length >= 5) jam.substring(0, 5) else jam
+}
