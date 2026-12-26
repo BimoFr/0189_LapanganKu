@@ -82,3 +82,20 @@ fun formatTanggal(tanggal: String?): String {
     if (indeksBulan !in 0..11) return tanggal
     return "$hari ${daftarBulan[indeksBulan]} $tahun"
 }
+
+fun formatLabelStatus(status: String): String = when (status.lowercase()) {
+    "aktif" -> "Aktif"
+    "nonaktif" -> "Nonaktif"
+    "tersedia" -> "Tersedia"
+    "dipesan" -> "Dipesan"
+    "ditutup" -> "Ditutup"
+    "menunggu_pembayaran" -> "Menunggu Pembayaran"
+    "menunggu_verifikasi" -> "Menunggu Verifikasi"
+    "dikonfirmasi" -> "Dikonfirmasi"
+    "selesai" -> "Selesai"
+    "dibatalkan" -> "Dibatalkan"
+    "menunggu" -> "Menunggu"
+    "terverifikasi" -> "Terverifikasi"
+    "ditolak" -> "Ditolak"
+    else -> status.replace("_", " ").replaceFirstChar { it.uppercase() }
+}
