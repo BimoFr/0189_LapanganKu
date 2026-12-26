@@ -30,3 +30,23 @@ fun pesanDariKode(kode: Int): String = when (kode) {
     in 500..599 -> "Terjadi gangguan pada server ($kode)"
     else -> "Permintaan gagal diproses ($kode)"
 }
+
+fun parseErrorResponse(response: Response<*>): InfoErrorApi {
+    val bodyStr = response.errorBody()?.string()
+    if (!bodyStr.isNullOrBlank()) {
+        try {
+            val parsed = jsonParser.decodeFromString<ResponseDasar>(bodyStr)
+            return InfoErrorApi(
+                pesan = parsed.message.ifBlank { pesanDariKode(response.code()) },
+                errorField = parsed.errors ?: emptyMap(),
+                kodeHttp = response.code()
+            )
+        } catch (_: Exception) {
+            // fallback ke pesan kode HTTP standar
+        }
+    }
+    return InfoErrorApi(
+        pesan = pesanDariKode(response.code()),
+        kodeHttp = response.code()
+    )
+}
