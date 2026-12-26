@@ -50,3 +50,11 @@ fun parseErrorResponse(response: Response<*>): InfoErrorApi {
         kodeHttp = response.code()
     )
 }
+
+fun pesanDariException(e: Throwable): String = when (e) {
+    is HttpException -> pesanDariKode(e.code())
+    is SocketTimeoutException -> "Koneksi ke server melebihi batas waktu"
+    is ConnectException -> "Tidak dapat terhubung ke server LapanganKu"
+    is IOException -> "Gangguan jaringan, periksa koneksi internet Anda"
+    else -> "Terjadi kesalahan: ${e.localizedMessage ?: "tidak diketahui"}"
+}
