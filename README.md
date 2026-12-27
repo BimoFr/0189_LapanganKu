@@ -28,8 +28,8 @@ Aplikasi mobile Android **LapanganKu** (pemesanan lapangan futsal dan badminton)
 * `repositori/` — `TokenManager` (DataStore), `AuthInterceptor`, `TokenAuthenticator` (auto-refresh 401), `RepositoriAuth`, `ContainerApp`, dan `AplikasiLapanganKu` *(sudah dibuat)*
 * `viewmodel/` — `Helper` (parsing error API & formatter), `LoginViewModel`, `RegisterViewModel`, `SesiViewModel` (reaktif DataStore), dan `PenyediaViewModel` *(sudah dibuat)*
 * `ui/theme/` — *Design System* terpusat *Light Theme Emerald Green* (`Color.kt`, `Shape.kt`, `Type.kt`, `Theme.kt`) *(sudah dibuat)*
-* `uicontroller/` — Definisi destinasi rute (`route/`: `DestinasiNavigasi`, `DestinasiAuth`, `DestinasiPelanggan`, `DestinasiAdmin`) *(selesai)*; `PetaNavigasi.kt` *(tahap berikutnya)*
-* `view/` — Komponen reusable *Design System* dan layar Compose untuk peran Pelanggan & Admin *(tahap berikutnya)*
+* `uicontroller/` — `PetaNavigasi.kt` (`LapanganKuApp`, `NavigasiAuth`, `NavigasiPelanggan`, `NavigasiAdmin`, `BarNavigasiBawah`) dan definisi destinasi rute (`route/`) *(sudah dibuat)*
+* `view/` — Komponen reusable *Design System* (`LapanganTopAppBar`, `KomponenGlobal`), `HalamanSplash`, `HalamanLogin`, `HalamanRegister`, `HalamanProfil`, dan `HalamanPlaceholderTab` *(sudah dibuat; diperluas per modul fitur)*
 
 ---
 
@@ -59,7 +59,7 @@ Aplikasi mobile Android **LapanganKu** (pemesanan lapangan futsal dan badminton)
 | Modul Fitur | Cakupan SRS | Status Mobile |
 | :--- | :--- | :--- |
 | **Fondasi Proyek, Gradle, Manifest, Core Networking & Design System** | NFR 5.1, Bagian 4.3 | Selesai |
-| **Autentikasi & Otorisasi Berbasis Peran** | REQ-1 s.d. REQ-9 | Sedang dikerjakan (`modeldata/`, `apiservice/`, `repositori/`, `viewmodel/`, `uicontroller/route/`, & `ui/theme/` selesai; tersisa `view/`, `PetaNavigasi.kt`, & uji Emulator) |
+| **Autentikasi & Otorisasi Berbasis Peran** | REQ-1 s.d. REQ-9 | Selesai (`modeldata/`, `apiservice/`, `repositori/`, `viewmodel/`, `uicontroller/`, `view/` & `MainActivity.kt` terintegrasi) |
 | **Manajemen Lapangan (CRUDS & Foto)** | REQ-10 s.d. REQ-13 | Belum dikerjakan |
 | **Manajemen Slot Jadwal (CRUDS)** | REQ-14 s.d. REQ-16 | Belum dikerjakan |
 | **Booking Lapangan (CRUDS)** | REQ-17 s.d. REQ-21 | Belum dikerjakan |
@@ -82,11 +82,14 @@ Berikut adalah linimasa pengembangan proyek **LapanganKu Android** berdasarkan r
 * **Dokumentasi Awal (`README.md`)** (`686c2ab`): Penambahan dokumentasi arsitektur proyek, panduan menjalankan aplikasi, dan pencatatan progres Minggu 1.
 * **Hasil Verifikasi:** Gradle Sync berhasil tanpa error, plugin `kotlin-serialization` terverifikasi aktif untuk seluruh DTO di `modeldata/`, serta lapisan `apiservice/` dan `repositori/` siap disambungkan ke ViewModel dan layar Compose.
 
-🗓️ **Minggu 2 (26 Desember 2026)**
+🗓️ **Minggu 2 (26 – 27 Desember 2026)**
 
 * **Utilitas ViewModel & Formatter (`viewmodel/Helper.kt`)** (`31bf734`, `36a6705`, `4593799`, `9682853`, `79550b7`, `4dba851`, `06f8409`): Implementasi `InfoErrorApi`, `pesanDariKode`, `parseErrorResponse` (mendukung error per-field JSON dari backend), `pesanDariException`, serta utilitas `formatRupiah`, `formatJam`, `formatTanggal`, dan `formatLabelStatus`.
 * **ViewModel Autentikasi, Sesi Reaktif & DI Factory (`viewmodel/`)** (`74248f6`, `fdcfe98`, `1b44547`, `916a654`, `e8f8461`, `93e90f4`): Implementasi `LoginViewModel` (`UIStateLogin`, validasi email/password, pemetaan error API), `RegisterViewModel` (`UIStateRegister`, validasi nama/email/no HP/password, penanganan `409 Conflict`), `SesiViewModel` (mengamati `sesiFlow` DataStore via `StateFlow` dan menangani proses logout), serta `PenyediaViewModel` (*manual ViewModelProvider factory*).
 * **Definisi Rute Navigasi Berbasis Peran (`uicontroller/route/`)** (`3e8e5a8`, `c741c49`, `8232581`, `4661be1`): Pembuatan kontrak `DestinasiNavigasi` serta definisi rute terpisah untuk Autentikasi (`DestinasiLogin`, `DestinasiRegister`), Pelanggan (`DestinasiBerandaPelanggan`, `DestinasiBookingPelanggan`, `DestinasiProfilPelanggan`), dan Admin (`DestinasiAdminLapangan`, `DestinasiAdminSlot`, `DestinasiAdminBooking`, `DestinasiAdminPembayaran`, `DestinasiAdminProfil`).
-* **Design System Terpusat *Light Theme Emerald Green* (`ui/theme/`)** (`ec5824c`, `36b1cb3`, `aa15c37`, `ca226d7`): Penerapan identitas visual *Modern Sporty Premium* pada `Color.kt` (palet Emerald Green, Slate netral, serta warna semantik Success/Amber/Muted Red/Info), `Shape.kt` (`LapanganShapes`, `SpasiLapangan`, `ElevasiLapangan`), `Theme.kt` (`LapanganKuTheme` terkunci *Light Theme* tanpa *dynamic color* bawaan perangkat), dan `Type.kt` (skala tipografi Material 3).
-* **Hasil Verifikasi:** Seluruh lapisan non-UI (`viewmodel/` dan `uicontroller/route/`) serta *Design System* (`ui/theme/`) terpasang bersih tanpa konflik kompilasi dan siap disambungkan ke layar Compose.
-* **Rencana Lanjutan:** Implementasi package `view/` (komponen global reusable, `HalamanSplash`, `HalamanLogin`, `HalamanRegister`, `HalamanProfil`, dan placeholder tab), `uicontroller/PetaNavigasi.kt`, pembaruan `MainActivity.kt`, uji *end-to-end* `REQ-1` s.d. `REQ-9` di Emulator Pixel 8, lalu dilanjutkan ke Modul Lapangan (`REQ-10`–`REQ-13`) dan Slot Jadwal (`REQ-14`–`REQ-16`).
+* **Design System Terpusat *Light Theme Emerald Green* (`ui/theme/`) & Dokumentasi** (`ec5824c`, `36b1cb3`, `aa15c37`, `ca226d7`, `a958336`): Penerapan identitas visual *Modern Sporty Premium* pada `Color.kt`, `Shape.kt`, `Theme.kt`, dan `Type.kt` serta pembaruan awal `README.md`.
+* **Komponen Global Reusable (`view/LapanganTopAppBar.kt` & `view/KomponenGlobal.kt`)** (`4ff30fb`, `4c3c567`, `769c0ea`, `08d4e0b`, `55480ba`, `a0ba90c`, `e8f8bc4`, `7053a60`, `eeb26ba`, `bee4136`, `e74e137`, `5ccf95c`, `f379ef2`): Implementasi `LapanganTopAppBar`, `TombolUtama`, `TombolSekunder`, `TombolDestruktif`, `InputTeksLapangan`, `InputPasswordLapangan`, `KartuPermukaan`, `BannerPesan`, `LencanaStatus`, `DialogKonfirmasi`, `LayarMemuat`, `LayarError`, dan `LayarKosong`.
+* **Layar Autentikasi, Profil & Placeholder Tab (`view/`)** (`813a6a7`, `4f492c8`, `3929eff`, `2c42097`, `d7e9839`, `fbf8fe3`, `72a8001`, `fb2efb9`, `b7d4655`, `ca9d20b`, `694effb`, `63ed4ec`, `62b7494`, `91d8b75`, `82f8270`, `a49d27d`, `09a9bc7`, `84974d1`, `fb29185`, `0729e2e`, `8139ca0`, `19cb371`, `6083fa4`, `450325d`, `17a29fc`, `d13414b`): Implementasi `HalamanSplash` (pembacaan sesi DataStore), `HalamanLogin`, `HalamanRegister` (validasi per-field & toast berhasil), `HalamanProfil` (info sesi, inisial avatar, badge peran, dan tombol Logout dengan `DialogKonfirmasi`), serta `HalamanPlaceholderTab`.
+* **Navigasi Berbasis Peran & Entry Point (`uicontroller/PetaNavigasi.kt` & `MainActivity.kt`)** (`2ed9f39`, `dfdac3e`, `388ed49`, `1b48aa3`, `dcdb436`, `bbb174b`, `f2fd811`, `7dfb5ab`): Implementasi `LapanganKuApp` berbasis `StatusSesi`, `NavigasiAuth`, `NavigasiPelanggan` (3 tab bawah), `NavigasiAdmin` (5 tab bawah), `BarNavigasiBawah`, serta pembaruan `MainActivity.kt` dengan *edge-to-edge light system bars*.
+* **Hasil Verifikasi:** Build Gradle berhasil tanpa error dan aplikasi berjalan normal di Emulator dengan tema *Light Theme Emerald Green*, alur Autentikasi (`REQ-1`–`REQ-9`), penyimpanan sesi DataStore, dialog konfirmasi Logout, serta pemisahan navigasi peran Pelanggan dan Admin.
+* **Rencana Lanjutan:** Implementasi **Modul Lapangan (`REQ-10`–`REQ-13`)** (`DataLapangan`, `ServiceApiLapangan`, `RepositoriLapangan`, helper media `FileProvider` galeri/kamera, Beranda Pelanggan, Detail Lapangan, serta Kelola/Tambah/Edit Lapangan Admin) dilanjutkan **Modul Slot Jadwal (`REQ-14`–`REQ-16`)**.
