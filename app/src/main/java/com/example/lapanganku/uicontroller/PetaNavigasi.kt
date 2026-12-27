@@ -74,6 +74,102 @@ private data class ItemTabNavigasi(
     val ikonAktif: ImageVector,
     val ikonNonAktif: ImageVector
 )
+
+@Composable
+private fun NavigasiAdmin(
+    sesi: SesiPengguna,
+    sedangLogout: Boolean,
+    onLogout: () -> Unit,
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController()
+) {
+    val daftarTab = listOf(
+        ItemTabNavigasi(
+            route = DestinasiAdminLapangan.route,
+            labelRes = R.string.tab_lapangan,
+            ikonAktif = Icons.Rounded.SportsSoccer,
+            ikonNonAktif = Icons.Outlined.SportsSoccer
+        ),
+        ItemTabNavigasi(
+            route = DestinasiAdminSlot.route,
+            labelRes = R.string.tab_slot,
+            ikonAktif = Icons.Rounded.Schedule,
+            ikonNonAktif = Icons.Outlined.Schedule
+        ),
+        ItemTabNavigasi(
+            route = DestinasiAdminBooking.route,
+            labelRes = R.string.tab_booking,
+            ikonAktif = Icons.Rounded.CalendarMonth,
+            ikonNonAktif = Icons.Outlined.CalendarMonth
+        ),
+        ItemTabNavigasi(
+            route = DestinasiAdminPembayaran.route,
+            labelRes = R.string.tab_pembayaran,
+            ikonAktif = Icons.Rounded.Payments,
+            ikonNonAktif = Icons.Outlined.Payments
+        ),
+        ItemTabNavigasi(
+            route = DestinasiAdminProfil.route,
+            labelRes = R.string.tab_profil,
+            ikonAktif = Icons.Rounded.Person,
+            ikonNonAktif = Icons.Outlined.Person
+        )
+    )
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = BackgroundOffWhite,
+        bottomBar = {
+            BarNavigasiBawah(navController = navController, daftarTab = daftarTab)
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = DestinasiAdminLapangan.route,
+            enterTransition = { fadeIn(animationSpec = tween(180)) },
+            exitTransition = { fadeOut(animationSpec = tween(150)) },
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(DestinasiAdminLapangan.route) {
+                HalamanPlaceholderTab(
+                    judul = stringResource(R.string.judul_admin_lapangan),
+                    sapaan = "Panel Admin · ${sesi.nama}",
+                    deskripsi = "Manajemen data lapangan, status aktif/nonaktif, dan unggah foto akan terhubung ke backend pada Modul Lapangan (REQ-10–REQ-13).",
+                    ikon = Icons.Rounded.SportsSoccer
+                )
+            }
+            composable(DestinasiAdminSlot.route) {
+                HalamanPlaceholderTab(
+                    judul = stringResource(R.string.judul_admin_slot),
+                    deskripsi = "Pengelolaan slot jadwal harian dan ketersediaan lapangan akan terhubung ke backend pada Modul Slot (REQ-14–REQ-16).",
+                    ikon = Icons.Rounded.Schedule
+                )
+            }
+            composable(DestinasiAdminBooking.route) {
+                HalamanPlaceholderTab(
+                    judul = stringResource(R.string.judul_admin_booking),
+                    deskripsi = "Daftar seluruh booking pelanggan dan pembaruan status akan terhubung ke backend pada Modul Booking (REQ-17–REQ-21).",
+                    ikon = Icons.Rounded.CalendarMonth
+                )
+            }
+            composable(DestinasiAdminPembayaran.route) {
+                HalamanPlaceholderTab(
+                    judul = stringResource(R.string.judul_admin_pembayaran),
+                    deskripsi = "Verifikasi bukti transfer dan konfirmasi pembayaran tunai akan terhubung ke backend pada Modul Pembayaran (REQ-22–REQ-26).",
+                    ikon = Icons.Rounded.Payments
+                )
+            }
+            composable(DestinasiAdminProfil.route) {
+                HalamanProfil(
+                    sesi = sesi,
+                    sedangLogout = sedangLogout,
+                    onLogout = onLogout
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun BarNavigasiBawah(
     navController: NavHostController,
