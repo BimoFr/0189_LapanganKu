@@ -37,10 +37,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.example.lapanganku.R
 import com.example.lapanganku.repositori.SesiPengguna
 import com.example.lapanganku.ui.theme.BackgroundOffWhite
@@ -56,9 +58,16 @@ import com.example.lapanganku.uicontroller.route.DestinasiAdminProfil
 import com.example.lapanganku.uicontroller.route.DestinasiAdminSlot
 import com.example.lapanganku.uicontroller.route.DestinasiBerandaPelanggan
 import com.example.lapanganku.uicontroller.route.DestinasiBookingPelanggan
+import com.example.lapanganku.uicontroller.route.DestinasiDetailLapangan
+import com.example.lapanganku.uicontroller.route.DestinasiEditLapangan
 import com.example.lapanganku.uicontroller.route.DestinasiLogin
 import com.example.lapanganku.uicontroller.route.DestinasiProfilPelanggan
 import com.example.lapanganku.uicontroller.route.DestinasiRegister
+import com.example.lapanganku.uicontroller.route.DestinasiTambahLapangan
+import com.example.lapanganku.view.HalamanAdminLapangan
+import com.example.lapanganku.view.HalamanBerandaPelanggan
+import com.example.lapanganku.view.HalamanDetailLapangan
+import com.example.lapanganku.view.HalamanFormLapangan
 import com.example.lapanganku.view.HalamanLogin
 import com.example.lapanganku.view.HalamanPlaceholderTab
 import com.example.lapanganku.view.HalamanProfil
@@ -67,6 +76,8 @@ import com.example.lapanganku.view.HalamanSplash
 import com.example.lapanganku.viewmodel.PenyediaViewModel
 import com.example.lapanganku.viewmodel.SesiViewModel
 import com.example.lapanganku.viewmodel.StatusSesi
+
+private const val KEY_REFRESH_LAPANGAN = "refresh_lapangan"
 
 private data class ItemTabNavigasi(
     val route: String,
@@ -162,11 +173,17 @@ private fun NavigasiPelanggan(
         )
     )
 
+    val ruteTab = daftarTab.map { it.route }.toSet()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val tampilkanBottomBar = backStackEntry?.destination?.route in ruteTab
+
     Scaffold(
         modifier = modifier,
         containerColor = BackgroundOffWhite,
         bottomBar = {
-            BarNavigasiBawah(navController = navController, daftarTab = daftarTab)
+            if (tampilkanBottomBar) {
+                BarNavigasiBawah(navController = navController, daftarTab = daftarTab)
+            }
         }
     ) { innerPadding ->
         NavHost(
@@ -174,14 +191,29 @@ private fun NavigasiPelanggan(
             startDestination = DestinasiBerandaPelanggan.route,
             enterTransition = { fadeIn(animationSpec = tween(180)) },
             exitTransition = { fadeOut(animationSpec = tween(150)) },
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         ) {
             composable(DestinasiBerandaPelanggan.route) {
-                HalamanPlaceholderTab(
-                    judul = stringResource(R.string.app_name),
-                    sapaan = "Halo, ${sesi.nama}",
-                    deskripsi = "Katalog lapangan futsal & badminton, pencarian, dan filter jenis akan terhubung ke backend pada tahap Modul Lapangan (REQ-10–REQ-13).",
-                    ikon = Icons.Rounded.SportsSoccer
+                HalamanBerandaPelanggan(
+                    namaPengguna = sesi.nama,
+                    onPilihLapangan = { idLapangan ->
+                        navController.navigate(DestinasiDetailLapangan.buatRute(idLapangan))
+                    }
+                )
+            }
+            composable(
+                route = DestinasiDetailLapangan.routeDenganArgs,
+                arguments = listOf(
+                    navArgument(DestinasiDetailLapangan.lapanganIdArg) {
+                        type = NavType.IntType
+                    }
+                )
+            ) { entry ->
+                val lapanganId = entry.arguments?.getInt(DestinasiDetailLapangan.lapanganIdArg) ?: 0
+                HalamanDetailLapangan(
+                    lapanganId = lapanganId,
+                    adalahAdmin = false,
+                    onKembali = { navController.popBackStack() }
                 )
             }
             composable(DestinasiBookingPelanggan.route) {
@@ -243,11 +275,17 @@ private fun NavigasiAdmin(
         )
     )
 
+    val ruteTab = daftarTab.map { it.route }.toSet()
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val tampilkanBottomBar = backStackEntry?.destination?.route in ruteTab
+
     Scaffold(
         modifier = modifier,
         containerColor = BackgroundOffWhite,
         bottomBar = {
-            BarNavigasiBawah(navController = navController, daftarTab = daftarTab)
+            if (tampilkanBottomBar) {
+                BarNavigasiBawah(navController = navController, daftarTab = daftarTab)
+            }
         }
     ) { innerPadding ->
         NavHost(
@@ -255,14 +293,76 @@ private fun NavigasiAdmin(
             startDestination = DestinasiAdminLapangan.route,
             enterTransition = { fadeIn(animationSpec = tween(180)) },
             exitTransition = { fadeOut(animationSpec = tween(150)) },
-            modifier = Modifier.padding(innerPadding)
+            modifier = Modifier.padding(bottom = innerPadding.calculateBottomPadding())
         ) {
-            composable(DestinasiAdminLapangan.route) {
-                HalamanPlaceholderTab(
-                    judul = stringResource(R.string.judul_admin_lapangan),
-                    sapaan = "Panel Admin · ${sesi.nama}",
-                    deskripsi = "Manajemen data lapangan, status aktif/nonaktif, dan unggah foto akan terhubung ke backend pada Modul Lapangan (REQ-10–REQ-13).",
-                    ikon = Icons.Rounded.SportsSoccer
+            composable(DestinasiAdminLapangan.route) { entry ->
+                val perluMuatUlang by entry.savedStateHandle
+                    .getStateFlow(KEY_REFRESH_LAPANGAN, false)
+                    .collectAsStateWithLifecycle()
+
+                HalamanAdminLapangan(
+                    perluMuatUlang = perluMuatUlang,
+                    onSelesaiMuatUlang = {
+                        entry.savedStateHandle[KEY_REFRESH_LAPANGAN] = false
+                    },
+                    onTambahLapangan = {
+                        navController.navigate(DestinasiTambahLapangan.route)
+                    },
+                    onDetailLapangan = { idLapangan ->
+                        navController.navigate(DestinasiDetailLapangan.buatRute(idLapangan))
+                    },
+                    onUbahLapangan = { idLapangan ->
+                        navController.navigate(DestinasiEditLapangan.buatRute(idLapangan))
+                    }
+                )
+            }
+            composable(
+                route = DestinasiDetailLapangan.routeDenganArgs,
+                arguments = listOf(
+                    navArgument(DestinasiDetailLapangan.lapanganIdArg) {
+                        type = NavType.IntType
+                    }
+                )
+            ) { entry ->
+                val lapanganId = entry.arguments?.getInt(DestinasiDetailLapangan.lapanganIdArg) ?: 0
+                HalamanDetailLapangan(
+                    lapanganId = lapanganId,
+                    adalahAdmin = true,
+                    onKembali = { navController.popBackStack() },
+                    onUbahLapangan = { id ->
+                        navController.navigate(DestinasiEditLapangan.buatRute(id))
+                    }
+                )
+            }
+            composable(DestinasiTambahLapangan.route) {
+                HalamanFormLapangan(
+                    lapanganId = null,
+                    onKembali = { navController.popBackStack() },
+                    onBerhasilSimpan = {
+                        navController.previousBackStackEntry
+                            ?.savedStateHandle
+                            ?.set(KEY_REFRESH_LAPANGAN, true)
+                        navController.popBackStack()
+                    }
+                )
+            }
+            composable(
+                route = DestinasiEditLapangan.routeDenganArgs,
+                arguments = listOf(
+                    navArgument(DestinasiEditLapangan.lapanganIdArg) {
+                        type = NavType.IntType
+                    }
+                )
+            ) { entry ->
+                val lapanganId = entry.arguments?.getInt(DestinasiEditLapangan.lapanganIdArg) ?: 0
+                HalamanFormLapangan(
+                    lapanganId = lapanganId,
+                    onKembali = { navController.popBackStack() },
+                    onBerhasilSimpan = {
+                        navController.getBackStackEntry(DestinasiAdminLapangan.route)
+                            .savedStateHandle[KEY_REFRESH_LAPANGAN] = true
+                        navController.popBackStack()
+                    }
                 )
             }
             composable(DestinasiAdminSlot.route) {
