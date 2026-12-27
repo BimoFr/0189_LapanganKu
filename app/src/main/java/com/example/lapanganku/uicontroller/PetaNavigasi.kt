@@ -76,6 +76,39 @@ private data class ItemTabNavigasi(
 )
 
 @Composable
+fun LapanganKuApp(
+    modifier: Modifier = Modifier,
+    sesiViewModel: SesiViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+    val statusSesi by sesiViewModel.statusSesi.collectAsStateWithLifecycle()
+    val sedangLogout by sesiViewModel.sedangLogout.collectAsStateWithLifecycle()
+
+    when (val status = statusSesi) {
+        is StatusSesi.Memuat -> HalamanSplash(modifier = modifier)
+
+        is StatusSesi.BelumMasuk -> NavigasiAuth(modifier = modifier)
+
+        is StatusSesi.SudahMasuk -> {
+            if (status.sesi.role.equals("admin", ignoreCase = true)) {
+                NavigasiAdmin(
+                    sesi = status.sesi,
+                    sedangLogout = sedangLogout,
+                    onLogout = { sesiViewModel.logout() },
+                    modifier = modifier
+                )
+            } else {
+                NavigasiPelanggan(
+                    sesi = status.sesi,
+                    sedangLogout = sedangLogout,
+                    onLogout = { sesiViewModel.logout() },
+                    modifier = modifier
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun NavigasiAuth(
     modifier: Modifier = Modifier,
     navController: NavHostController = rememberNavController()
