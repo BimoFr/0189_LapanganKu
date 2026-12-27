@@ -156,5 +156,29 @@ fun HalamanLogin(
                 sedangMemuat = uiState.sedangMemuat
             )
         }
+
+        Spacer(modifier = Modifier.height(SpasiLapangan.lg))
+
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Belum punya akun?",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SlateSecondary
+            )
+            TextButton(
+                onClick = onKeRegister,
+                enabled = !uiState.sedangMemuat
+            ) {
+                Text(
+                    text = "Daftar sekarang",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = EmeraldPrimary
+                )
+            }
+        }
     }
 }
