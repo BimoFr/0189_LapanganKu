@@ -262,6 +262,51 @@ fun HalamanFormLapangan(
                     BannerPesan(pesan = errFoto, jenis = JenisBanner.ERROR)
                 }
             }
+
+            // Bagian Formulir Informasi Lapangan
+            KartuPermukaan {
+                Text(
+                    text = "Detail Informasi",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = SlateInk
+                )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                InputTeksLapangan(
+                    nilai = uiState.nama,
+                    onNilaiChange = viewModel::updateNama,
+                    label = "Nama Lapangan",
+                    placeholder = "Contoh: Arena Futsal Garuda",
+                    pesanError = uiState.errorNama,
+                    ikonDepan = Icons.Rounded.SportsSoccer,
+                    enabled = !uiState.sedangMenyimpan,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                PemilihOpsiDua(
+                    label = "Jenis Lapangan",
+                    nilaiTerpilih = uiState.jenis,
+                    opsi = listOf("futsal" to "Futsal", "badminton" to "Badminton"),
+                    onPilih = viewModel::updateJenis,
+                    enabled = !uiState.sedangMenyimpan
+                )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                InputTeksLapangan(
+                    nilai = uiState.lokasi,
+                    onNilaiChange = viewModel::updateLokasi,
+                    label = "Lokasi",
+                    placeholder = "Contoh: Jl. Ringroad Barat No. 12, Bantul",
+                    pesanError = uiState.errorLokasi,
+                    ikonDepan = Icons.Rounded.LocationOn,
+                    enabled = !uiState.sedangMenyimpan,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                )
+            }
         }
     }
 }
