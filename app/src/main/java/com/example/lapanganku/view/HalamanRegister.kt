@@ -112,6 +112,22 @@ fun HalamanRegister(
                     enabled = !uiState.sedangMemuat,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                 )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                InputTeksLapangan(
+                    nilai = uiState.email,
+                    onNilaiChange = viewModel::updateEmail,
+                    label = stringResource(R.string.email),
+                    placeholder = "nama@email.com",
+                    pesanError = uiState.errorEmail,
+                    ikonDepan = Icons.Rounded.Email,
+                    enabled = !uiState.sedangMemuat,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    )
+                )
             }
         }
     }
