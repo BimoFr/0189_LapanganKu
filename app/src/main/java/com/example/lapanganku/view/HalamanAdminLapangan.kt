@@ -238,4 +238,20 @@ fun HalamanAdminLapangan(
             }
         }
     }
+
+    lapanganUntukDihapus?.let { target ->
+        DialogKonfirmasi(
+            judul = "Hapus Lapangan",
+            pesan = "Apakah Anda yakin ingin menghapus \"${target.nama}\"? Tindakan ini akan ditolak otomatis jika masih terdapat booking aktif.",
+            labelKonfirmasi = "Hapus",
+            labelBatal = stringResource(R.string.batal),
+            destruktif = true,
+            onKonfirmasi = {
+                val idTarget = target.id
+                lapanganUntukDihapus = null
+                viewModel.hapusLapangan(idTarget)
+            },
+            onBatal = { lapanganUntukDihapus = null }
+        )
+    }
 }
