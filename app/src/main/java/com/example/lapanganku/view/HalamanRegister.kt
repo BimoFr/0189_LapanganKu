@@ -98,6 +98,21 @@ fun HalamanRegister(
                 style = MaterialTheme.typography.bodyMedium,
                 color = SlateSecondary
             )
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.lg))
+
+            KartuPermukaan(paddingIsi = PaddingValues(SpasiLapangan.xl)) {
+                InputTeksLapangan(
+                    nilai = uiState.nama,
+                    onNilaiChange = viewModel::updateNama,
+                    label = stringResource(R.string.nama_lengkap),
+                    placeholder = "Contoh: Budi Santoso",
+                    pesanError = uiState.errorNama,
+                    ikonDepan = Icons.Rounded.Person,
+                    enabled = !uiState.sedangMemuat,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                )
+            }
         }
-        }
+    }
 }
