@@ -24,3 +24,11 @@ data class UIStateDaftarLapangan(
     val pesanAksi: String? = null,
     val aksiGagal: Boolean = false
 )
+
+class DaftarLapanganViewModel(
+    private val repositoriLapangan: RepositoriLapangan
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(UIStateDaftarLapangan())
+    val uiState: StateFlow<UIStateDaftarLapangan> = _uiState.asStateFlow()
+}
