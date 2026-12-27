@@ -84,5 +84,36 @@ fun HalamanFormLapangan(
     modifier: Modifier = Modifier,
     viewModel: FormLapanganViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    var uriKameraSementara by remember { mutableStateOf<Uri?>(null) }
 
+    val launcherGaleri = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.PickVisualMedia()
+    ) { uri ->
+        if (uri != null) {
+            viewModel.pilihFotoBaru(uri)
+        }
+    }
+
+    val launcherKamera = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.TakePicture()
+    ) { berhasil ->
+        if (berhasil && uriKameraSementara != null) {
+            viewModel.pilihFotoBaru(uriKameraSementara)
+        }
+    }
+
+    LaunchedEffect(lapanganId) {
+        if (lapanganId != null) {
+            viewModel.muatDataUbah(lapanganId)
+        }
+    }
+
+    val judulHalaman = if (lapanganId != null) {
+        stringResource(R.string.judul_edit_lapangan)
+    } else {
+        stringResource(R.string.judul_tambah_lapangan)
+    }
 }
