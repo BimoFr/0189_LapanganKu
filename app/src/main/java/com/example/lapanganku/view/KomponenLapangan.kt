@@ -87,5 +87,38 @@ fun GambarLapangan(
     modifier: Modifier = Modifier,
     deskripsiKonten: String? = null
 ) {
+    val ikonDefault = if (jenis.equals("badminton", ignoreCase = true)) {
+        Icons.Rounded.SportsTennis
+    } else {
+        Icons.Rounded.SportsSoccer
+    }
 
+    Box(
+        modifier = modifier.background(EmeraldTint),
+        contentAlignment = Alignment.Center
+    ) {
+        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+            Icon(
+                imageVector = ikonDefault,
+                contentDescription = null,
+                tint = EmeraldPrimary.copy(alpha = 0.45f),
+                modifier = Modifier.size(36.dp)
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = if (jenis.equals("badminton", ignoreCase = true)) "Badminton" else "Futsal",
+                style = MaterialTheme.typography.labelSmall,
+                color = OnEmeraldContainer.copy(alpha = 0.6f)
+            )
+        }
+
+        if (modelGambar != null) {
+            AsyncImage(
+                model = modelGambar,
+                contentDescription = deskripsiKonten,
+                contentScale = ContentScale.Crop,
+                modifier = Modifier.fillMaxSize()
+            )
+        }
+    }
 }
