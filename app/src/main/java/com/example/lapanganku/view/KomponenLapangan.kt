@@ -220,7 +220,6 @@ fun BarFilterJenisLapangan(
                             modifier = Modifier.size(16.dp)
                         )
                     })
-
                     "badminton" -> ({
                         Icon(
                             imageVector = Icons.Rounded.SportsTennis,
@@ -228,7 +227,6 @@ fun BarFilterJenisLapangan(
                             modifier = Modifier.size(16.dp)
                         )
                     })
-
                     else -> null
                 },
                 shape = RoundedCornerShape(50),
@@ -246,6 +244,39 @@ fun BarFilterJenisLapangan(
                     selectedLabelColor = Color.White,
                     selectedLeadingIconColor = Color.White
                 )
+            )
+        }
+    }
+}
+
+@Composable
+fun LencanaJenisOlahraga(
+    jenis: String,
+    modifier: Modifier = Modifier
+) {
+    val adalahBadminton = jenis.equals("badminton", ignoreCase = true)
+    Surface(
+        color = SurfaceWhite.copy(alpha = 0.94f),
+        shape = RoundedCornerShape(50),
+        border = BorderStroke(1.dp, BorderHairline),
+        modifier = modifier
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        ) {
+            Icon(
+                imageVector = if (adalahBadminton) Icons.Rounded.SportsTennis else Icons.Rounded.SportsSoccer,
+                contentDescription = null,
+                tint = EmeraldPrimary,
+                modifier = Modifier.size(14.dp)
+            )
+            Text(
+                text = if (adalahBadminton) "Badminton" else "Futsal",
+                style = MaterialTheme.typography.labelMedium,
+                color = SlateInk,
+                fontWeight = FontWeight.SemiBold
             )
         }
     }
