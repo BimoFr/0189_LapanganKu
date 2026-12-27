@@ -145,6 +145,37 @@ fun HalamanRegister(
                         imeAction = ImeAction.Next
                     )
                 )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                InputPasswordLapangan(
+                    nilai = uiState.password,
+                    onNilaiChange = viewModel::updatePassword,
+                    label = stringResource(R.string.password),
+                    placeholder = "Minimal 8 karakter",
+                    pesanError = uiState.errorPassword,
+                    teksBantuan = "Minimal 8 karakter",
+                    ikonDepan = Icons.Rounded.Lock,
+                    enabled = !uiState.sedangMemuat,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(onDone = { prosesRegister() })
+                )
+
+                uiState.pesanError?.let { pesan ->
+                    Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                    BannerPesan(pesan = pesan, jenis = JenisBanner.ERROR)
+                }
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.xl))
+
+                TombolUtama(
+                    teks = stringResource(R.string.register),
+                    onClick = prosesRegister,
+                    sedangMemuat = uiState.sedangMemuat
+                )
             }
         }
     }
