@@ -1,0 +1,88 @@
+package com.example.lapanganku.view
+
+import android.net.Uri
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CameraAlt
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.LocationOn
+import androidx.compose.material.icons.rounded.Payments
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.SportsSoccer
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.lapanganku.R
+import com.example.lapanganku.repositori.KonfigurasiApi
+import com.example.lapanganku.repositori.MediaHelper
+import com.example.lapanganku.ui.theme.BackgroundOffWhite
+import com.example.lapanganku.ui.theme.BorderHairline
+import com.example.lapanganku.ui.theme.EmeraldPrimary
+import com.example.lapanganku.ui.theme.EmeraldTint
+import com.example.lapanganku.ui.theme.ErrorMutedRed
+import com.example.lapanganku.ui.theme.OnEmeraldContainer
+import com.example.lapanganku.ui.theme.SlateInk
+import com.example.lapanganku.ui.theme.SlateMuted
+import com.example.lapanganku.ui.theme.SlateSecondary
+import com.example.lapanganku.ui.theme.SpasiLapangan
+import com.example.lapanganku.ui.theme.SurfaceWhite
+import com.example.lapanganku.viewmodel.FormLapanganViewModel
+import com.example.lapanganku.viewmodel.PenyediaViewModel
+import com.example.lapanganku.viewmodel.formatRupiah
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun HalamanFormLapangan(
+    lapanganId: Int?,
+    onKembali: () -> Unit,
+    onBerhasilSimpan: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: FormLapanganViewModel = viewModel(factory = PenyediaViewModel.Factory)
+) {
+
+}
