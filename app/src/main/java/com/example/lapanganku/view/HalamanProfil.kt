@@ -241,3 +241,12 @@ private fun BarisInfoProfil(
         }
     }
 }
+
+private fun buatInisialNama(nama: String): String {
+    val kata = nama.trim().split(Regex("\\s+")).filter { it.isNotBlank() }
+    return when {
+        kata.isEmpty() -> "U"
+        kata.size == 1 -> kata.first().take(2).uppercase()
+        else -> "${kata.first().first()}${kata.last().first()}".uppercase()
+    }
+}
