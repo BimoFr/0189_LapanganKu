@@ -40,3 +40,65 @@ data class UIStateFormLapangan(
 ) {
     val adalahModeUbah: Boolean get() = idLapangan != null
 }
+
+class FormLapanganViewModel(
+    private val repositoriLapangan: RepositoriLapangan
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(UIStateFormLapangan())
+    val uiState: StateFlow<UIStateFormLapangan> = _uiState.asStateFlow()
+
+    private var sudahMuatId: Int? = null
+
+    fun muatDataUbah(lapanganId: Int) {
+        if (sudahMuatId == lapanganId) return
+        sudahMuatId = lapanganId
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    idLapangan = lapanganId,
+                    sedangMemuatData = true,
+                    pesanError = null
+                )
+            }
+            try {
+                val response = repositoriLapangan.ambilDetailLapangan(lapanganId)
+                val data = response.body()?.data
+                if (response.isSuccessful && data != null) {
+                    _uiState.update {
+                        it.copy(
+                            idLapangan = data.id,
+                            nama = data.nama,
+                            jenis = data.jenis.lowercase(),
+                            lokasi = data.lokasi,
+                            deskripsi = data.deskripsi.orEmpty(),
+                            fasilitas = data.fasilitas.orEmpty(),
+                            hargaPerJam = data.hargaPerJam.toString(),
+                            status = data.status.lowercase(),
+                            pathFotoLama = data.foto,
+                            sedangMemuatData = false,
+                            pesanError = null
+                        )
+                    }
+                } else {
+                    sudahMuatId = null
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuatData = false,
+                            pesanError = parseErrorResponse(response).pesan
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                sudahMuatId = null
+                _uiState.update {
+                    it.copy(
+                        sedangMemuatData = false,
+                        pesanError = pesanDariException(e)
+                    )
+                }
+            }
+        }
+    }
+}
