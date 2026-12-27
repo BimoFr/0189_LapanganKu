@@ -71,4 +71,171 @@ fun HalamanAdminLapangan(
             onSelesaiMuatUlang()
         }
     }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = BackgroundOffWhite,
+        topBar = {
+            LapanganTopAppBar(
+                title = stringResource(R.string.judul_admin_lapangan),
+                canNavigateBack = false,
+                actions = {
+                    IconButton(
+                        onClick = { viewModel.muatLapangan(resetHalaman = true) },
+                        enabled = !uiState.sedangMemuat
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = "Muat ulang"
+                        )
+                    }
+                }
+            )
+        },
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = onTambahLapangan,
+                containerColor = EmeraldPrimary,
+                contentColor = Color.White,
+                shape = MaterialTheme.shapes.large
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Add,
+                    contentDescription = stringResource(R.string.judul_tambah_lapangan)
+                )
+            }
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BackgroundOffWhite)
+                .padding(innerPadding)
+        ) {
+            // Bar Pencarian & Filter
+            Surface(
+                color = SurfaceWhite,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(SpasiLapangan.lg)
+                ) {
+                    BarPencarianLapangan(
+                        query = uiState.query,
+                        onQueryChange = viewModel::updateQuery,
+                        onCari = viewModel::cariLapangan,
+                        onBersihkan = viewModel::bersihkanPencarian
+                    )
+                    Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                    BarFilterJenisLapangan(
+                        jenisTerpilih = uiState.filterJenis,
+                        onPilihJenis = viewModel::pilihFilterJenis
+                    )
+                }
+            }
+            HorizontalDivider(thickness = 1.dp, color = BorderHairline)
+
+            when {
+                uiState.sedangMemuat && uiState.daftarLapangan.isEmpty() -> {
+                    LayarMemuat()
+                }
+
+                uiState.pesanError != null && uiState.daftarLapangan.isEmpty() -> {
+                    LayarError(
+                        pesan = uiState.pesanError!!,
+                        onCobaLagi = { viewModel.muatLapangan(resetHalaman = true) }
+                    )
+                }
+
+                uiState.daftarLapangan.isEmpty() -> {
+                    LayarKosong(
+                        judul = "Belum ada data lapangan",
+                        pesan = "Tekan tombol + di kanan bawah untuk menambahkan lapangan baru."
+                    )
+                }
+
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = SpasiLapangan.lg,
+                            end = SpasiLapangan.lg,
+                            top = SpasiLapangan.lg,
+                            bottom = 88.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(SpasiLapangan.md)
+                    ) {
+                        item {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(
+                                    text = "Daftar Lapangan",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = SlateInk
+                                )
+                                Text(
+                                    text = "Total ${uiState.totalData} data",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = SlateMuted
+                                )
+                            }
+                        }
+
+                        uiState.pesanAksi?.let { pesan ->
+                            item {
+                                BannerPesan(
+                                    pesan = pesan,
+                                    jenis = if (uiState.aksiGagal) JenisBanner.ERROR else JenisBanner.SUKSES
+                                )
+                            }
+                        }
+
+                        items(
+                            items = uiState.daftarLapangan,
+                            key = { it.id }
+                        ) { lapangan ->
+                            KartuLapanganAdmin(
+                                lapangan = lapangan,
+                                onDetail = { onDetailLapangan(lapangan.id) },
+                                onUbah = { onUbahLapangan(lapangan.id) },
+                                onHapus = {
+                                    viewModel.bersihkanPesanAksi()
+                                    lapanganUntukDihapus = lapangan
+                                }
+                            )
+                        }
+
+                        if (uiState.halamanSaatIni < uiState.totalHalaman) {
+                            item {
+                                if (uiState.sedangMuatLanjutan) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = SpasiLapangan.sm),
+                                        horizontalArrangement = Arrangement.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            color = EmeraldPrimary,
+                                            strokeWidth = 2.5.dp,
+                                            modifier = Modifier.size(28.dp)
+                                        )
+                                    }
+                                } else {
+                                    TombolSekunder(
+                                        teks = "Muat Lebih Banyak",
+                                        onClick = { viewModel.muatLapangan(resetHalaman = false) }
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
