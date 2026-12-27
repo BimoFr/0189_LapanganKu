@@ -62,5 +62,13 @@ fun HalamanAdminLapangan(
     modifier: Modifier = Modifier,
     viewModel: DaftarLapanganViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var lapanganUntukDihapus by remember { mutableStateOf<DataLapangan?>(null) }
 
+    LaunchedEffect(perluMuatUlang) {
+        if (perluMuatUlang) {
+            viewModel.muatLapangan(resetHalaman = true)
+            onSelesaiMuatUlang()
+        }
+    }
 }
