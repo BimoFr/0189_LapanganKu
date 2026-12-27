@@ -207,5 +207,37 @@ private fun BarisInfoProfil(
     label: String,
     nilai: String
 ) {
-
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Surface(
+            color = SurfaceSubtle,
+            shape = RoundedCornerShape(10.dp),
+            modifier = Modifier.size(38.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = ikon,
+                    contentDescription = null,
+                    tint = SlateSecondary,
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.width(SpasiLapangan.md))
+        Column {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelSmall,
+                color = SlateMuted
+            )
+            Spacer(modifier = Modifier.height(2.dp))
+            Text(
+                text = nilai,
+                style = MaterialTheme.typography.bodyLarge,
+                color = SlateInk
+            )
+        }
+    }
 }
