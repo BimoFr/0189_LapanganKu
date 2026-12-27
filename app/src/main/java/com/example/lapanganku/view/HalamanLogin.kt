@@ -119,6 +119,31 @@ fun HalamanLogin(
             )
 
             Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+            InputPasswordLapangan(
+                nilai = uiState.password,
+                onNilaiChange = viewModel::updatePassword,
+                label = stringResource(R.string.password),
+                placeholder = "Masukkan password Anda",
+                pesanError = uiState.errorPassword,
+                ikonDepan = Icons.Rounded.Lock,
+                enabled = !uiState.sedangMemuat,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Password,
+                    imeAction = ImeAction.Done
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = {
+                        focusManager.clearFocus()
+                        viewModel.login()
+                    }
+                )
+            )
+
+            uiState.pesanError?.let { pesan ->
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                BannerPesan(pesan = pesan, jenis = JenisBanner.ERROR)
+            }
         }
     }
 }
