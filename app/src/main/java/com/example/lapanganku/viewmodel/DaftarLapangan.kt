@@ -32,6 +32,33 @@ class DaftarLapanganViewModel(
     private val _uiState = MutableStateFlow(UIStateDaftarLapangan())
     val uiState: StateFlow<UIStateDaftarLapangan> = _uiState.asStateFlow()
 
+    init {
+        muatLapangan(resetHalaman = true)
+    }
+
+    fun updateQuery(queryBaru: String) {
+        _uiState.update { it.copy(query = queryBaru) }
+    }
+
+    fun cariLapangan() {
+        muatLapangan(resetHalaman = true)
+    }
+
+    fun bersihkanPencarian() {
+        _uiState.update { it.copy(query = "") }
+        muatLapangan(resetHalaman = true)
+    }
+
+    fun pilihFilterJenis(jenis: String?) {
+        if (_uiState.value.filterJenis == jenis) return
+        _uiState.update { it.copy(filterJenis = jenis) }
+        muatLapangan(resetHalaman = true)
+    }
+
+    fun bersihkanPesanAksi() {
+        _uiState.update { it.copy(pesanAksi = null, aksiGagal = false) }
+    }
+
     fun muatLapangan(resetHalaman: Boolean = true) {
         val state = _uiState.value
         val targetHalaman = if (resetHalaman) 1 else state.halamanSaatIni + 1
