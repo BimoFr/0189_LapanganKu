@@ -340,3 +340,144 @@ fun BarisRating(
         Box(modifier = modifier) { isi() }
     }
 }
+
+@Composable
+fun KartuLapanganPelanggan(
+    lapangan: DataLapangan,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val urlFoto = KonfigurasiApi.buatUrlGambar(lapangan.foto)
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(onClick = onClick),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, BorderHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(modifier = Modifier.fillMaxWidth()) {
+            // Area Foto Utama
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(176.dp)
+            ) {
+                GambarLapangan(
+                    modelGambar = urlFoto,
+                    jenis = lapangan.jenis,
+                    deskripsiKonten = lapangan.nama,
+                    modifier = Modifier.fillMaxSize()
+                )
+
+                LencanaJenisOlahraga(
+                    jenis = lapangan.jenis,
+                    modifier = Modifier
+                        .align(Alignment.TopStart)
+                        .padding(SpasiLapangan.md)
+                )
+
+                BarisRating(
+                    rataRataRating = lapangan.rataRataRating,
+                    totalUlasan = lapangan.totalUlasan,
+                    latarPill = true,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(SpasiLapangan.md)
+                )
+            }
+
+            // Informasi Kartu
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(SpasiLapangan.lg)
+            ) {
+                Text(
+                    text = lapangan.nama,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = SlateInk,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                Spacer(modifier = Modifier.height(6.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.LocationOn,
+                        contentDescription = null,
+                        tint = SlateMuted,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = lapangan.lokasi,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                if (!lapangan.fasilitas.isNullOrBlank()) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Text(
+                        text = lapangan.fasilitas,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                HorizontalDivider(color = BorderHairline)
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Row(verticalAlignment = Alignment.Bottom) {
+                        Text(
+                            text = formatRupiah(lapangan.hargaPerJam),
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = EmeraldPrimary
+                        )
+                        Text(
+                            text = " / jam",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SlateMuted,
+                            modifier = Modifier.padding(bottom = 1.dp)
+                        )
+                    }
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
+                        Text(
+                            text = "Detail",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = SlateSecondary
+                        )
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = SlateSecondary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
