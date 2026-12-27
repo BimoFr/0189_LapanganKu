@@ -281,3 +281,62 @@ fun LencanaJenisOlahraga(
         }
     }
 }
+
+@Composable
+fun BarisRating(
+    rataRataRating: Double,
+    totalUlasan: Int,
+    modifier: Modifier = Modifier,
+    latarPill: Boolean = false
+) {
+    val teksRating = if (totalUlasan > 0) {
+        String.format(Locale.US, "%.1f", rataRataRating)
+    } else {
+        "Baru"
+    }
+
+    val isi: @Composable () -> Unit = {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = if (latarPill) {
+                Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
+            } else {
+                Modifier
+            }
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.Star,
+                contentDescription = null,
+                tint = WarningAmber,
+                modifier = Modifier.size(15.dp)
+            )
+            Text(
+                text = teksRating,
+                style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = SlateInk
+            )
+            if (totalUlasan > 0) {
+                Text(
+                    text = "($totalUlasan)",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = SlateMuted
+                )
+            }
+        }
+    }
+
+    if (latarPill) {
+        Surface(
+            color = SurfaceWhite.copy(alpha = 0.94f),
+            shape = RoundedCornerShape(50),
+            border = BorderStroke(1.dp, BorderHairline),
+            modifier = modifier
+        ) {
+            isi()
+        }
+    } else {
+        Box(modifier = modifier) { isi() }
+    }
+}
