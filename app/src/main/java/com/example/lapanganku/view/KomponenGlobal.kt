@@ -352,3 +352,25 @@ fun InputPasswordLapangan(
         modifier = modifier.fillMaxWidth()
     )
 }
+
+@Composable
+fun KartuPermukaan(
+    modifier: Modifier = Modifier,
+    paddingIsi: PaddingValues = PaddingValues(SpasiLapangan.lg),
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, BorderHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(paddingIsi),
+            content = content
+        )
+    }
+}
