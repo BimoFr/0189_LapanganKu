@@ -276,3 +276,79 @@ fun InputTeksLapangan(
         modifier = modifier.fillMaxWidth()
     )
 }
+
+@Composable
+fun InputPasswordLapangan(
+    nilai: String,
+    onNilaiChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    pesanError: String? = null,
+    teksBantuan: String? = null,
+    ikonDepan: ImageVector? = null,
+    enabled: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
+) {
+    var tampilkanPassword by rememberSaveable { mutableStateOf(false) }
+
+    OutlinedTextField(
+        value = nilai,
+        onValueChange = onNilaiChange,
+        label = { Text(text = label) },
+        placeholder = placeholder?.let { teks -> { Text(text = teks, color = SlateMuted) } },
+        leadingIcon = ikonDepan?.let { ikon ->
+            {
+                Icon(
+                    imageVector = ikon,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        },
+        trailingIcon = {
+            IconButton(onClick = { tampilkanPassword = !tampilkanPassword }) {
+                Icon(
+                    imageVector = if (tampilkanPassword) {
+                        Icons.Rounded.VisibilityOff
+                    } else {
+                        Icons.Rounded.Visibility
+                    },
+                    contentDescription = if (tampilkanPassword) "Sembunyikan password" else "Tampilkan password",
+                    tint = SlateMuted
+                )
+            }
+        },
+        visualTransformation = if (tampilkanPassword) {
+            VisualTransformation.None
+        } else {
+            PasswordVisualTransformation()
+        },
+        isError = pesanError != null,
+        supportingText = when {
+            pesanError != null -> ({ Text(text = pesanError) })
+            teksBantuan != null -> ({ Text(text = teksBantuan, color = SlateMuted) })
+            else -> null
+        },
+        enabled = enabled,
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = EmeraldPrimary,
+            unfocusedBorderColor = BorderHairline,
+            errorBorderColor = ErrorMutedRed,
+            focusedContainerColor = SurfaceWhite,
+            unfocusedContainerColor = SurfaceWhite,
+            disabledContainerColor = SurfaceSubtle,
+            focusedLabelColor = EmeraldPrimary,
+            unfocusedLabelColor = SlateSecondary,
+            focusedLeadingIconColor = EmeraldPrimary,
+            unfocusedLeadingIconColor = SlateMuted,
+            cursorColor = EmeraldPrimary
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
