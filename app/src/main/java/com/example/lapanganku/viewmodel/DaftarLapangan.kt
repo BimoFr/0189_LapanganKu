@@ -97,4 +97,43 @@ class DaftarLapanganViewModel(
             }
         }
     }
+
+    fun hapusLapangan(id: Int) {
+        if (_uiState.value.sedangMenghapus) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenghapus = true, pesanAksi = null, aksiGagal = false) }
+            try {
+                val response = repositoriLapangan.hapusLapangan(id)
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank { "Lapangan berhasil dihapus" }
+                        ?: "Lapangan berhasil dihapus"
+                    _uiState.update {
+                        it.copy(
+                            sedangMenghapus = false,
+                            pesanAksi = pesan,
+                            aksiGagal = false
+                        )
+                    }
+                    muatLapangan(resetHalaman = true)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMenghapus = false,
+                            pesanAksi = infoError.pesan,
+                            aksiGagal = true
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMenghapus = false,
+                        pesanAksi = pesanDariException(e),
+                        aksiGagal = true
+                    )
+                }
+            }
+        }
+    }
 }
