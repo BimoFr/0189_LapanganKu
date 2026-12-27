@@ -66,4 +66,38 @@ fun HalamanRegister(
             onKembaliKeLogin()
         }
     }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = BackgroundOffWhite,
+        topBar = {
+            LapanganTopAppBar(
+                title = stringResource(DestinasiRegister.titleRes),
+                canNavigateBack = true,
+                navigateUp = onKembaliKeLogin
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BackgroundOffWhite)
+                .padding(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = SpasiLapangan.xl, vertical = SpasiLapangan.lg)
+        ) {
+            Text(
+                text = "Buat akun baru",
+                style = MaterialTheme.typography.headlineSmall,
+                color = SlateInk
+            )
+            Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+            Text(
+                text = "Lengkapi data diri Anda untuk mulai memesan jadwal lapangan.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SlateSecondary
+            )
+        }
+        }
 }
