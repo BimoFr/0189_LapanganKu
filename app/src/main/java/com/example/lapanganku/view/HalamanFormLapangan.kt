@@ -306,6 +306,68 @@ fun HalamanFormLapangan(
                     enabled = !uiState.sedangMenyimpan,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
                 )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                val hargaPreview = uiState.hargaPerJam.toIntOrNull()?.takeIf { it > 0 }?.let {
+                    "Preview: ${formatRupiah(it)} / jam"
+                }
+                InputTeksLapangan(
+                    nilai = uiState.hargaPerJam,
+                    onNilaiChange = viewModel::updateHargaPerJam,
+                    label = "Harga per Jam (Rp)",
+                    placeholder = "120000",
+                    pesanError = uiState.errorHarga,
+                    teksBantuan = hargaPreview ?: "Masukkan nominal angka bulat tanpa titik",
+                    ikonDepan = Icons.Rounded.Payments,
+                    enabled = !uiState.sedangMenyimpan,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    )
+                )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                InputTeksLapangan(
+                    nilai = uiState.fasilitas,
+                    onNilaiChange = viewModel::updateFasilitas,
+                    label = "Fasilitas (opsional)",
+                    placeholder = "Parkir Luas, Mushola, Ruang Ganti, Wi-Fi",
+                    pesanError = uiState.errorFasilitas,
+                    teksBantuan = "Pisahkan setiap fasilitas dengan koma (,)",
+                    enabled = !uiState.sedangMenyimpan,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next)
+                )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                InputTeksLapangan(
+                    nilai = uiState.deskripsi,
+                    onNilaiChange = viewModel::updateDeskripsi,
+                    label = "Deskripsi (opsional)",
+                    placeholder = "Tuliskan spesifikasi lantai, pencahayaan, atau keterangan lain...",
+                    enabled = !uiState.sedangMenyimpan,
+                    singleLine = false,
+                    modifier = Modifier.heightIn(min = 108.dp)
+                )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                PemilihOpsiDua(
+                    label = "Status Lapangan",
+                    nilaiTerpilih = uiState.status,
+                    opsi = listOf("aktif" to "Aktif", "nonaktif" to "Nonaktif"),
+                    onPilih = viewModel::updateStatus,
+                    enabled = !uiState.sedangMenyimpan
+                )
+
+                uiState.pesanError?.let { pesan ->
+                    Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                    BannerPesan(pesan = pesan, jenis = JenisBanner.ERROR)
+                }
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.xl))
             }
         }
     }
