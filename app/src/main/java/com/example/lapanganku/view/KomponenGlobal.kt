@@ -374,3 +374,43 @@ fun KartuPermukaan(
         )
     }
 }
+
+@Composable
+fun BannerPesan(
+    pesan: String,
+    jenis: JenisBanner = JenisBanner.ERROR,
+    modifier: Modifier = Modifier
+) {
+    val (warnaLatar, warnaKonten, ikon) = when (jenis) {
+        JenisBanner.ERROR -> Triple(ErrorContainerSoft, OnErrorContainerSoft, Icons.Rounded.ErrorOutline)
+        JenisBanner.SUKSES -> Triple(SuccessContainer, SuccessGreen, Icons.Rounded.CheckCircle)
+        JenisBanner.PERINGATAN -> Triple(WarningContainer, WarningAmber, Icons.Rounded.WarningAmber)
+        JenisBanner.INFO -> Triple(InfoContainer, InfoSlate, Icons.Rounded.Info)
+    }
+
+    Surface(
+        color = warnaLatar,
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.fillMaxWidth()
+    ) {
+        Row(
+            verticalAlignment = Alignment.Top,
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            modifier = Modifier.padding(12.dp)
+        ) {
+            Icon(
+                imageVector = ikon,
+                contentDescription = null,
+                tint = warnaKonten,
+                modifier = Modifier
+                    .padding(top = 1.dp)
+                    .size(18.dp)
+            )
+            Text(
+                text = pesan,
+                color = warnaKonten,
+                style = MaterialTheme.typography.bodyMedium
+            )
+        }
+    }
+}
