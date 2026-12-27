@@ -190,3 +190,63 @@ fun BarPencarianLapangan(
         modifier = modifier.fillMaxWidth()
     )
 }
+
+@Composable
+fun BarFilterJenisLapangan(
+    jenisTerpilih: String?,
+    onPilihJenis: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+    ) {
+        items(opsiFilterJenis) { (nilai, label) ->
+            val terpilih = jenisTerpilih == nilai
+            FilterChip(
+                selected = terpilih,
+                onClick = { onPilihJenis(nilai) },
+                label = {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                },
+                leadingIcon = when (nilai) {
+                    "futsal" -> ({
+                        Icon(
+                            imageVector = Icons.Rounded.SportsSoccer,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    })
+
+                    "badminton" -> ({
+                        Icon(
+                            imageVector = Icons.Rounded.SportsTennis,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                    })
+
+                    else -> null
+                },
+                shape = RoundedCornerShape(50),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = terpilih,
+                    borderColor = BorderHairline,
+                    selectedBorderColor = EmeraldPrimary
+                ),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = SurfaceWhite,
+                    labelColor = SlateSecondary,
+                    iconColor = SlateMuted,
+                    selectedContainerColor = EmeraldPrimary,
+                    selectedLabelColor = Color.White,
+                    selectedLeadingIconColor = Color.White
+                )
+            )
+        }
+    }
+}
