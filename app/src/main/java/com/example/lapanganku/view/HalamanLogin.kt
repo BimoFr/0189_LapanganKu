@@ -144,6 +144,17 @@ fun HalamanLogin(
                 Spacer(modifier = Modifier.height(SpasiLapangan.md))
                 BannerPesan(pesan = pesan, jenis = JenisBanner.ERROR)
             }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.xl))
+
+            TombolUtama(
+                teks = stringResource(R.string.login),
+                onClick = {
+                    focusManager.clearFocus()
+                    viewModel.login()
+                },
+                sedangMemuat = uiState.sedangMemuat
+            )
         }
     }
 }
