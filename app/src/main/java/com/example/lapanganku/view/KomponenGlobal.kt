@@ -445,3 +445,52 @@ fun LencanaStatus(
         )
     }
 }
+
+@Composable
+fun DialogKonfirmasi(
+    judul: String,
+    pesan: String,
+    labelKonfirmasi: String = stringResource(R.string.ya),
+    labelBatal: String = stringResource(R.string.batal),
+    destruktif: Boolean = false,
+    onKonfirmasi: () -> Unit,
+    onBatal: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onBatal,
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.large,
+        title = {
+            Text(
+                text = judul,
+                style = MaterialTheme.typography.titleLarge,
+                color = SlateInk
+            )
+        },
+        text = {
+            Text(
+                text = pesan,
+                style = MaterialTheme.typography.bodyMedium,
+                color = SlateSecondary
+            )
+        },
+        dismissButton = {
+            TextButton(onClick = onBatal) {
+                Text(
+                    text = labelBatal,
+                    color = SlateSecondary,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onKonfirmasi) {
+                Text(
+                    text = labelKonfirmasi,
+                    color = if (destruktif) ErrorMutedRed else EmeraldPrimary,
+                    style = MaterialTheme.typography.labelLarge
+                )
+            }
+        }
+    )
+}
