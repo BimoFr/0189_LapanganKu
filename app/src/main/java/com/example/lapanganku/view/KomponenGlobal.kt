@@ -414,3 +414,34 @@ fun BannerPesan(
         }
     }
 }
+
+@Composable
+fun LencanaStatus(
+    status: String,
+    modifier: Modifier = Modifier
+) {
+    val (warnaLatar, warnaTeks) = when (status.lowercase()) {
+        "aktif", "tersedia", "dikonfirmasi", "terverifikasi", "selesai" ->
+            SuccessContainer to SuccessGreen
+        "menunggu_pembayaran", "menunggu_verifikasi", "menunggu", "dipesan" ->
+            WarningContainer to WarningAmber
+        "nonaktif", "ditutup", "dibatalkan", "ditolak" ->
+            ErrorContainerSoft to OnErrorContainerSoft
+        else ->
+            SurfaceSubtle to SlateSecondary
+    }
+
+    Surface(
+        color = warnaLatar,
+        shape = RoundedCornerShape(50),
+        modifier = modifier
+    ) {
+        Text(
+            text = formatLabelStatus(status),
+            color = warnaTeks,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+        )
+    }
+}
