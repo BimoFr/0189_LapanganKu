@@ -17,4 +17,17 @@ interface RepositoriLapangan {
         page: Int = 1,
         limit: Int = 20
     ): Response<ResponseApi<List<DataLapangan>>>
+
+    suspend fun ambilDetailLapangan(id: Int): Response<ResponseApi<DataLapangan>>
+
+    suspend fun tambahLapangan(
+        nama: String,
+        jenis: String,
+        lokasi: String,
+        deskripsi: String,
+        fasilitas: String,
+        hargaPerJam: Int,
+        status: String,
+        fotoPart: MultipartBody.Part?
+    ): Response<ResponseApi<DataLapangan>>
 }
