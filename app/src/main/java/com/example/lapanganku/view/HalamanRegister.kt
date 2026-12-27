@@ -177,6 +177,30 @@ fun HalamanRegister(
                     sedangMemuat = uiState.sedangMemuat
                 )
             }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "Sudah punya akun?",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SlateSecondary
+                )
+                TextButton(
+                    onClick = onKembaliKeLogin,
+                    enabled = !uiState.sedangMemuat
+                ) {
+                    Text(
+                        text = stringResource(R.string.login),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = EmeraldPrimary
+                    )
+                }
+            }
         }
     }
 }
