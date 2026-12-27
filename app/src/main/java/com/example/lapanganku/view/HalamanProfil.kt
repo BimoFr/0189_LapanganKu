@@ -140,6 +140,40 @@ fun HalamanProfil(
                     }
                 }
             }
+
+            // Kartu Informasi Detail
+            KartuPermukaan {
+                Text(
+                    text = "Informasi Akun",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SlateSecondary
+                )
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                BarisInfoProfil(
+                    ikon = Icons.Rounded.Email,
+                    label = stringResource(R.string.email),
+                    nilai = sesi.email.ifBlank { "-" }
+                )
+                HorizontalDivider(
+                    color = BorderHairline,
+                    modifier = Modifier.padding(vertical = SpasiLapangan.md)
+                )
+                BarisInfoProfil(
+                    ikon = Icons.Rounded.Phone,
+                    label = stringResource(R.string.no_hp),
+                    nilai = sesi.noHp.ifBlank { "-" }
+                )
+                HorizontalDivider(
+                    color = BorderHairline,
+                    modifier = Modifier.padding(vertical = SpasiLapangan.md)
+                )
+                BarisInfoProfil(
+                    ikon = Icons.Rounded.Badge,
+                    label = "Peran Akun",
+                    nilai = if (adalahAdmin) "Admin Pengelola" else "Pelanggan"
+                )
+            }
         }
         }
 }
