@@ -63,5 +63,83 @@ fun HalamanProfil(
     onLogout: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var tampilkanDialogLogout by rememberSaveable { mutableStateOf(false) }
+    val adalahAdmin = sesi.role.equals("admin", ignoreCase = true)
 
+    Scaffold(
+        modifier = modifier,
+        containerColor = BackgroundOffWhite,
+        topBar = {
+            LapanganTopAppBar(
+                title = stringResource(R.string.tab_profil),
+                canNavigateBack = false
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BackgroundOffWhite)
+                .padding(innerPadding)
+                .verticalScroll(rememberScrollState())
+                .padding(SpasiLapangan.lg),
+            verticalArrangement = Arrangement.spacedBy(SpasiLapangan.lg)
+        ) {
+            // Kartu Header Akun
+            KartuPermukaan(paddingIsi = PaddingValues(SpasiLapangan.xl)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Surface(
+                        color = EmeraldContainer,
+                        shape = CircleShape,
+                        modifier = Modifier.size(60.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Text(
+                                text = buatInisialNama(sesi.nama),
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = OnEmeraldContainer
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.width(SpasiLapangan.lg))
+
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = sesi.nama.ifBlank { "-" },
+                            style = MaterialTheme.typography.titleLarge,
+                            color = SlateInk
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        Surface(
+                            color = if (adalahAdmin) EmeraldTint else SurfaceSubtle,
+                            shape = RoundedCornerShape(50)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.VerifiedUser,
+                                    contentDescription = null,
+                                    tint = if (adalahAdmin) EmeraldPrimary else SlateSecondary,
+                                    modifier = Modifier.size(14.dp)
+                                )
+                                Text(
+                                    text = if (adalahAdmin) "Administrator" else "Pelanggan",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = if (adalahAdmin) OnEmeraldContainer else SlateSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        }
 }
