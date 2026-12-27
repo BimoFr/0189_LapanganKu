@@ -552,3 +552,47 @@ fun LayarError(
         )
     }
 }
+
+@Composable
+fun LayarKosong(
+    judul: String,
+    pesan: String,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(SpasiLapangan.xl),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            color = SurfaceSubtle,
+            shape = RoundedCornerShape(50),
+            modifier = Modifier.size(64.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.Inbox,
+                    contentDescription = null,
+                    tint = SlateMuted,
+                    modifier = Modifier.size(30.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(SpasiLapangan.lg))
+        Text(
+            text = judul,
+            style = MaterialTheme.typography.titleMedium,
+            color = SlateInk,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+        Text(
+            text = pesan,
+            style = MaterialTheme.typography.bodyMedium,
+            color = SlateSecondary,
+            textAlign = TextAlign.Center
+        )
+    }
+}
