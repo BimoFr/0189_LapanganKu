@@ -122,3 +122,71 @@ fun GambarLapangan(
         }
     }
 }
+
+@Composable
+fun BarPencarianLapangan(
+    query: String,
+    onQueryChange: (String) -> Unit,
+    onCari: () -> Unit,
+    onBersihkan: () -> Unit,
+    modifier: Modifier = Modifier,
+    placeholder: String = "Cari nama atau lokasi lapangan..."
+) {
+    val focusManager = LocalFocusManager.current
+
+    OutlinedTextField(
+        value = query,
+        onValueChange = onQueryChange,
+        placeholder = {
+            Text(
+                text = placeholder,
+                style = MaterialTheme.typography.bodyMedium,
+                color = SlateMuted,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        },
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Rounded.Search,
+                contentDescription = "Cari",
+                tint = SlateMuted,
+                modifier = Modifier.size(20.dp)
+            )
+        },
+        trailingIcon = {
+            if (query.isNotEmpty()) {
+                IconButton(
+                    onClick = {
+                        focusManager.clearFocus()
+                        onBersihkan()
+                    }
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Bersihkan pencarian",
+                        tint = SlateMuted,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        },
+        singleLine = true,
+        shape = MaterialTheme.shapes.medium,
+        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+        keyboardActions = KeyboardActions(
+            onSearch = {
+                focusManager.clearFocus()
+                onCari()
+            }
+        ),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = EmeraldPrimary,
+            unfocusedBorderColor = BorderHairline,
+            focusedContainerColor = SurfaceWhite,
+            unfocusedContainerColor = SurfaceWhite,
+            cursorColor = EmeraldPrimary
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
