@@ -116,4 +116,73 @@ fun HalamanFormLapangan(
     } else {
         stringResource(R.string.judul_tambah_lapangan)
     }
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = BackgroundOffWhite,
+        topBar = {
+            LapanganTopAppBar(
+                title = judulHalaman,
+                canNavigateBack = true,
+                navigateUp = onKembali
+            )
+        }
+    ) { innerPadding ->
+        if (uiState.sedangMemuatData) {
+            LayarMemuat(modifier = Modifier.padding(innerPadding))
+            return@Scaffold
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BackgroundOffWhite)
+                .padding(innerPadding)
+                .imePadding()
+                .verticalScroll(rememberScrollState())
+                .padding(SpasiLapangan.lg),
+            verticalArrangement = Arrangement.spacedBy(SpasiLapangan.lg)
+        ) {
+            // Bagian Unggah Foto Lapangan (REQ-13)
+            KartuPermukaan {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column {
+                        Text(
+                            text = "Foto Lapangan",
+                            style = MaterialTheme.typography.titleMedium,
+                            color = SlateInk
+                        )
+                        Text(
+                            text = "Opsional · Format JPG atau PNG maks. 2 MB",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = SlateMuted
+                        )
+                    }
+                    if (uiState.uriFotoBaru != null) {
+                        TextButton(
+                            onClick = { viewModel.pilihFotoBaru(null) },
+                            enabled = !uiState.sedangMenyimpan
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Close,
+                                contentDescription = null,
+                                tint = ErrorMutedRed,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(4.dp))
+                            Text(
+                                text = "Batal Pilih",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ErrorMutedRed
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
