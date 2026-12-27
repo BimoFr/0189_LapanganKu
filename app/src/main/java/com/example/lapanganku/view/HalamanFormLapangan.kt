@@ -182,6 +182,21 @@ fun HalamanFormLapangan(
                         }
                     }
                 }
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                val modelPreview: Any? = uiState.uriFotoBaru
+                    ?: KonfigurasiApi.buatUrlGambar(uiState.pathFotoLama)
+
+                GambarLapangan(
+                    modelGambar = modelPreview,
+                    jenis = uiState.jenis,
+                    deskripsiKonten = "Preview foto lapangan",
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(180.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                )
             }
         }
     }
