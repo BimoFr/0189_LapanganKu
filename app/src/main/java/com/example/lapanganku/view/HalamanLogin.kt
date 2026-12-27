@@ -101,5 +101,24 @@ fun HalamanLogin(
         )
 
         Spacer(modifier = Modifier.height(SpasiLapangan.xl))
+
+        // Kartu Formulir
+        KartuPermukaan(paddingIsi = PaddingValues(SpasiLapangan.xl)) {
+            InputTeksLapangan(
+                nilai = uiState.email,
+                onNilaiChange = viewModel::updateEmail,
+                label = stringResource(R.string.email),
+                placeholder = "nama@email.com",
+                pesanError = uiState.errorEmail,
+                ikonDepan = Icons.Rounded.Email,
+                enabled = !uiState.sedangMemuat,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Email,
+                    imeAction = ImeAction.Next
+                )
+            )
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+        }
     }
 }
