@@ -85,5 +85,21 @@ fun HalamanLogin(
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(SpasiLapangan.lg))
+
+        Text(
+            text = "Selamat datang kembali",
+            style = MaterialTheme.typography.headlineMedium,
+            color = SlateInk
+        )
+        Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+        Text(
+            text = "Masuk ke ${stringResource(R.string.app_name)} untuk memesan lapangan futsal & badminton.",
+            style = MaterialTheme.typography.bodyMedium,
+            color = SlateSecondary
+        )
+
+        Spacer(modifier = Modifier.height(SpasiLapangan.xl))
     }
 }
