@@ -39,5 +39,27 @@ fun HalamanPlaceholderTab(
     ikon: ImageVector,
     modifier: Modifier = Modifier
 ) {
+    Scaffold(
+        modifier = modifier,
+        containerColor = BackgroundOffWhite,
+        topBar = {
+            LapanganTopAppBar(
+                title = judul,
+                canNavigateBack = false
+            )
+        }
+    ) { innerPadding ->
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(BackgroundOffWhite)
+                .padding(innerPadding)
+                .padding(SpasiLapangan.lg),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
 
+            
+        }
+    }
 }
