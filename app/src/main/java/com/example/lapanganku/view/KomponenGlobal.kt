@@ -219,3 +219,60 @@ fun TombolDestruktif(
         }
     }
 }
+
+@Composable
+fun InputTeksLapangan(
+    nilai: String,
+    onNilaiChange: (String) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    placeholder: String? = null,
+    pesanError: String? = null,
+    teksBantuan: String? = null,
+    ikonDepan: ImageVector? = null,
+    enabled: Boolean = true,
+    singleLine: Boolean = true,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default
+) {
+    OutlinedTextField(
+        value = nilai,
+        onValueChange = onNilaiChange,
+        label = { Text(text = label) },
+        placeholder = placeholder?.let { teks -> { Text(text = teks, color = SlateMuted) } },
+        leadingIcon = ikonDepan?.let { ikon ->
+            {
+                Icon(
+                    imageVector = ikon,
+                    contentDescription = null,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        },
+        isError = pesanError != null,
+        supportingText = when {
+            pesanError != null -> ({ Text(text = pesanError) })
+            teksBantuan != null -> ({ Text(text = teksBantuan, color = SlateMuted) })
+            else -> null
+        },
+        enabled = enabled,
+        singleLine = singleLine,
+        shape = MaterialTheme.shapes.medium,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = EmeraldPrimary,
+            unfocusedBorderColor = BorderHairline,
+            errorBorderColor = ErrorMutedRed,
+            focusedContainerColor = SurfaceWhite,
+            unfocusedContainerColor = SurfaceWhite,
+            disabledContainerColor = SurfaceSubtle,
+            focusedLabelColor = EmeraldPrimary,
+            unfocusedLabelColor = SlateSecondary,
+            focusedLeadingIconColor = EmeraldPrimary,
+            unfocusedLeadingIconColor = SlateMuted,
+            cursorColor = EmeraldPrimary
+        ),
+        modifier = modifier.fillMaxWidth()
+    )
+}
