@@ -368,7 +368,30 @@ fun HalamanFormLapangan(
                 }
 
                 Spacer(modifier = Modifier.height(SpasiLapangan.xl))
+
+                TombolUtama(
+                    teks = if (uiState.adalahModeUbah) "Simpan Perubahan" else "Simpan Lapangan",
+                    onClick = {
+                        focusManager.clearFocus()
+                        viewModel.simpan(context) { pesanSukses ->
+                            Toast.makeText(context, pesanSukses, Toast.LENGTH_SHORT).show()
+                            onBerhasilSimpan()
+                        }
+                    },
+                    sedangMemuat = uiState.sedangMenyimpan
+                )
             }
         }
     }
 }
+
+@Composable
+private fun PemilihOpsiDua(
+    label: String,
+    nilaiTerpilih: String,
+    opsi: List<Pair<String, String>>,
+    onPilih: (String) -> Unit,
+    enabled: Boolean
+) {
+
+            }
