@@ -7,6 +7,20 @@ object DestinasiAdminLapangan : DestinasiNavigasi {
     override val titleRes = R.string.judul_admin_lapangan
 }
 
+object DestinasiTambahLapangan : DestinasiNavigasi {
+    override val route = "admin_lapangan_tambah"
+    override val titleRes = R.string.judul_tambah_lapangan
+}
+
+object DestinasiEditLapangan : DestinasiNavigasi {
+    override val route = "admin_lapangan_edit"
+    override val titleRes = R.string.judul_edit_lapangan
+    const val lapanganIdArg = "lapanganId"
+    val routeDenganArgs = "$route/{$lapanganIdArg}"
+
+    fun buatRute(lapanganId: Int): String = "$route/$lapanganId"
+}
+
 object DestinasiAdminSlot : DestinasiNavigasi {
     override val route = "admin_slot"
     override val titleRes = R.string.judul_admin_slot
