@@ -174,6 +174,38 @@ fun HalamanProfil(
                     nilai = if (adalahAdmin) "Admin Pengelola" else "Pelanggan"
                 )
             }
+
+            // Tombol Logout dengan Konfirmasi
+            TombolDestruktif(
+                teks = stringResource(R.string.logout),
+                onClick = { tampilkanDialogLogout = true },
+                sedangMemuat = sedangLogout,
+                ikon = Icons.AutoMirrored.Rounded.Logout
+            )
         }
-        }
+    }
+
+    if (tampilkanDialogLogout) {
+        DialogKonfirmasi(
+            judul = stringResource(R.string.perhatian),
+            pesan = stringResource(R.string.tanya_logout),
+            labelKonfirmasi = stringResource(R.string.logout),
+            labelBatal = stringResource(R.string.batal),
+            destruktif = true,
+            onKonfirmasi = {
+                tampilkanDialogLogout = false
+                onLogout()
+            },
+            onBatal = { tampilkanDialogLogout = false }
+        )
+    }
+}
+
+@Composable
+private fun BarisInfoProfil(
+    ikon: ImageVector,
+    label: String,
+    nilai: String
+) {
+
 }
