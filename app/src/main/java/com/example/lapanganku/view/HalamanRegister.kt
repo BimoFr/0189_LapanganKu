@@ -128,6 +128,23 @@ fun HalamanRegister(
                         imeAction = ImeAction.Next
                     )
                 )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                InputTeksLapangan(
+                    nilai = uiState.noHp,
+                    onNilaiChange = viewModel::updateNoHp,
+                    label = stringResource(R.string.no_hp),
+                    placeholder = "081234567890",
+                    pesanError = uiState.errorNoHp,
+                    teksBantuan = "10–15 digit angka aktif",
+                    ikonDepan = Icons.Rounded.Phone,
+                    enabled = !uiState.sedangMemuat,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Number,
+                        imeAction = ImeAction.Next
+                    )
+                )
             }
         }
     }
