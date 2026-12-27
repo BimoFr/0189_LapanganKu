@@ -393,5 +393,42 @@ private fun PemilihOpsiDua(
     onPilih: (String) -> Unit,
     enabled: Boolean
 ) {
-
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge,
+            color = SlateSecondary
+        )
+        Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+        ) {
+            opsi.forEach { (nilai, teks) ->
+                val aktif = nilaiTerpilih == nilai
+                Surface(
+                    onClick = { if (enabled) onPilih(nilai) },
+                    enabled = enabled,
+                    shape = MaterialTheme.shapes.medium,
+                    color = if (aktif) EmeraldTint else SurfaceWhite,
+                    border = BorderStroke(
+                        width = if (aktif) 1.5.dp else 1.dp,
+                        color = if (aktif) EmeraldPrimary else BorderHairline
+                    ),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Box(
+                        contentAlignment = Alignment.Center,
+                        modifier = Modifier.padding(vertical = 12.dp)
+                    ) {
+                        Text(
+                            text = teks,
+                            style = MaterialTheme.typography.labelLarge,
+                            color = if (aktif) OnEmeraldContainer else SlateSecondary
+                        )
+                    }
+                }
             }
+        }
+    }
+}
