@@ -76,6 +76,75 @@ private data class ItemTabNavigasi(
 )
 
 @Composable
+private fun NavigasiPelanggan(
+    sesi: SesiPengguna,
+    sedangLogout: Boolean,
+    onLogout: () -> Unit,
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController()
+) {
+    val daftarTab = listOf(
+        ItemTabNavigasi(
+            route = DestinasiBerandaPelanggan.route,
+            labelRes = R.string.tab_beranda,
+            ikonAktif = Icons.Rounded.Home,
+            ikonNonAktif = Icons.Outlined.Home
+        ),
+        ItemTabNavigasi(
+            route = DestinasiBookingPelanggan.route,
+            labelRes = R.string.tab_booking,
+            ikonAktif = Icons.Rounded.CalendarMonth,
+            ikonNonAktif = Icons.Outlined.CalendarMonth
+        ),
+        ItemTabNavigasi(
+            route = DestinasiProfilPelanggan.route,
+            labelRes = R.string.tab_profil,
+            ikonAktif = Icons.Rounded.Person,
+            ikonNonAktif = Icons.Outlined.Person
+        )
+    )
+
+    Scaffold(
+        modifier = modifier,
+        containerColor = BackgroundOffWhite,
+        bottomBar = {
+            BarNavigasiBawah(navController = navController, daftarTab = daftarTab)
+        }
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = DestinasiBerandaPelanggan.route,
+            enterTransition = { fadeIn(animationSpec = tween(180)) },
+            exitTransition = { fadeOut(animationSpec = tween(150)) },
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(DestinasiBerandaPelanggan.route) {
+                HalamanPlaceholderTab(
+                    judul = stringResource(R.string.app_name),
+                    sapaan = "Halo, ${sesi.nama}",
+                    deskripsi = "Katalog lapangan futsal & badminton, pencarian, dan filter jenis akan terhubung ke backend pada tahap Modul Lapangan (REQ-10–REQ-13).",
+                    ikon = Icons.Rounded.SportsSoccer
+                )
+            }
+            composable(DestinasiBookingPelanggan.route) {
+                HalamanPlaceholderTab(
+                    judul = stringResource(R.string.tab_booking),
+                    deskripsi = "Riwayat pemesanan, status pembayaran, dan aksi pembatalan akan terhubung ke backend pada tahap Modul Booking (REQ-17–REQ-21).",
+                    ikon = Icons.Rounded.CalendarMonth
+                )
+            }
+            composable(DestinasiProfilPelanggan.route) {
+                HalamanProfil(
+                    sesi = sesi,
+                    sedangLogout = sedangLogout,
+                    onLogout = onLogout
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun NavigasiAdmin(
     sesi: SesiPengguna,
     sedangLogout: Boolean,
