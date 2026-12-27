@@ -74,3 +74,56 @@ private data class ItemTabNavigasi(
     val ikonAktif: ImageVector,
     val ikonNonAktif: ImageVector
 )
+@Composable
+private fun BarNavigasiBawah(
+    navController: NavHostController,
+    daftarTab: List<ItemTabNavigasi>
+) {
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val destinasiAktif = backStackEntry?.destination
+
+    Column {
+        HorizontalDivider(thickness = 1.dp, color = BorderHairline)
+        NavigationBar(
+            containerColor = SurfaceWhite,
+            tonalElevation = 0.dp
+        ) {
+            daftarTab.forEach { tab ->
+                val terpilih = destinasiAktif?.hierarchy?.any { it.route == tab.route } == true
+                val label = stringResource(tab.labelRes)
+                NavigationBarItem(
+                    selected = terpilih,
+                    onClick = {
+                        navController.navigate(tab.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                            restoreState = true
+                        }
+                    },
+                    icon = {
+                        Icon(
+                            imageVector = if (terpilih) tab.ikonAktif else tab.ikonNonAktif,
+                            contentDescription = label
+                        )
+                    },
+                    label = {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.labelSmall,
+                            maxLines = 1
+                        )
+                    },
+                    colors = NavigationBarItemDefaults.colors(
+                        selectedIconColor = EmeraldPrimary,
+                        selectedTextColor = EmeraldPrimary,
+                        indicatorColor = EmeraldTint,
+                        unselectedIconColor = SlateMuted,
+                        unselectedTextColor = SlateMuted
+                    )
+                )
+            }
+        }
+    }
+}
