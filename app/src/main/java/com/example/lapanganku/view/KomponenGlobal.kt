@@ -508,3 +508,47 @@ fun LayarMemuat(modifier: Modifier = Modifier) {
         )
     }
 }
+
+@Composable
+fun LayarError(
+    pesan: String,
+    onCobaLagi: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .padding(SpasiLapangan.xl),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Surface(
+            color = ErrorContainerSoft,
+            shape = RoundedCornerShape(50),
+            modifier = Modifier.size(64.dp)
+        ) {
+            Box(contentAlignment = Alignment.Center) {
+                Icon(
+                    imageVector = Icons.Rounded.ErrorOutline,
+                    contentDescription = null,
+                    tint = ErrorMutedRed,
+                    modifier = Modifier.size(32.dp)
+                )
+            }
+        }
+        Spacer(modifier = Modifier.height(SpasiLapangan.lg))
+        Text(
+            text = pesan,
+            style = MaterialTheme.typography.bodyLarge,
+            color = SlateInk,
+            textAlign = TextAlign.Center
+        )
+        Spacer(modifier = Modifier.height(SpasiLapangan.lg))
+        TombolUtama(
+            teks = stringResource(R.string.coba_lagi),
+            onClick = onCobaLagi,
+            ikon = Icons.Rounded.Refresh,
+            modifier = Modifier.width(180.dp)
+        )
+    }
+}
