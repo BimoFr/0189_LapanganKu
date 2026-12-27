@@ -197,6 +197,70 @@ fun HalamanFormLapangan(
                         .height(180.dp)
                         .clip(MaterialTheme.shapes.medium)
                 )
+
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            launcherGaleri.launch(
+                                PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                            )
+                        },
+                        enabled = !uiState.sedangMenyimpan,
+                        shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(1.dp, BorderHairline),
+                        contentPadding = PaddingValues(vertical = 12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.PhotoLibrary,
+                            contentDescription = null,
+                            tint = EmeraldPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Galeri",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = SlateInk
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = {
+                            val uriBaru = MediaHelper.buatUriKamera(context)
+                            uriKameraSementara = uriBaru
+                            launcherKamera.launch(uriBaru)
+                        },
+                        enabled = !uiState.sedangMenyimpan,
+                        shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(1.dp, BorderHairline),
+                        contentPadding = PaddingValues(vertical = 12.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CameraAlt,
+                            contentDescription = null,
+                            tint = EmeraldPrimary,
+                            modifier = Modifier.size(18.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Kamera",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = SlateInk
+                        )
+                    }
+                }
+
+                uiState.errorFoto?.let { errFoto ->
+                    Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                    BannerPesan(pesan = errFoto, jenis = JenisBanner.ERROR)
+                }
             }
         }
     }
