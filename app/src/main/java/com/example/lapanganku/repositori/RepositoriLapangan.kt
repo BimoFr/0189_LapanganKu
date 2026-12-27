@@ -30,4 +30,18 @@ interface RepositoriLapangan {
         status: String,
         fotoPart: MultipartBody.Part?
     ): Response<ResponseApi<DataLapangan>>
+
+    suspend fun ubahLapangan(
+        id: Int,
+        nama: String,
+        jenis: String,
+        lokasi: String,
+        deskripsi: String,
+        fasilitas: String,
+        hargaPerJam: Int,
+        status: String,
+        fotoPart: MultipartBody.Part?
+    ): Response<ResponseApi<DataLapangan>>
+
+    suspend fun hapusLapangan(id: Int): Response<ResponseDasar>
 }
