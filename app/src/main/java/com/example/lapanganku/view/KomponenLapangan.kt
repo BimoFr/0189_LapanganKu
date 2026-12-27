@@ -481,3 +481,167 @@ fun KartuLapanganPelanggan(
         }
     }
 }
+
+@Composable
+fun KartuLapanganAdmin(
+    lapangan: DataLapangan,
+    onDetail: () -> Unit,
+    onUbah: () -> Unit,
+    onHapus: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val urlFoto = KonfigurasiApi.buatUrlGambar(lapangan.foto)
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.large)
+            .clickable(onClick = onDetail),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, BorderHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpasiLapangan.lg)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.md),
+                verticalAlignment = Alignment.Top
+            ) {
+                GambarLapangan(
+                    modelGambar = urlFoto,
+                    jenis = lapangan.jenis,
+                    deskripsiKonten = lapangan.nama,
+                    modifier = Modifier
+                        .size(84.dp)
+                        .clip(MaterialTheme.shapes.medium)
+                )
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = if (lapangan.jenis.equals("badminton", ignoreCase = true)) {
+                                "Badminton"
+                            } else {
+                                "Futsal"
+                            },
+                            style = MaterialTheme.typography.labelMedium,
+                            color = EmeraldPrimary,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                        LencanaStatus(status = lapangan.status)
+                    }
+
+                    Spacer(modifier = Modifier.height(4.dp))
+
+                    Text(
+                        text = lapangan.nama,
+                        style = MaterialTheme.typography.titleMedium,
+                        color = SlateInk,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Spacer(modifier = Modifier.height(2.dp))
+
+                    Text(
+                        text = lapangan.lokasi,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+
+                    Spacer(modifier = Modifier.height(6.dp))
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "${formatRupiah(lapangan.hargaPerJam)} / jam",
+                            style = MaterialTheme.typography.labelLarge,
+                            color = SlateInk
+                        )
+                        BarisRating(
+                            rataRataRating = lapangan.rataRataRating,
+                            totalUlasan = lapangan.totalUlasan
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+            HorizontalDivider(color = BorderHairline)
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                OutlinedButton(
+                    onClick = onUbah,
+                    shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, BorderHairline),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null,
+                        tint = SlateInk,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Ubah",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SlateInk
+                    )
+                }
+
+                OutlinedButton(
+                    onClick = onHapus,
+                    shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Delete,
+                        contentDescription = null,
+                        tint = ErrorMutedRed,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Hapus",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = ErrorMutedRed
+                    )
+                }
+
+                TextButton(
+                    onClick = onDetail,
+                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 8.dp)
+                ) {
+                    Text(
+                        text = "Detail",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = EmeraldPrimary
+                    )
+                }
+            }
+        }
+    }
+}
