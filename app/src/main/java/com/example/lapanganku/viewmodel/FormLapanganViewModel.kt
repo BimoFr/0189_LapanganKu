@@ -134,4 +134,164 @@ class FormLapanganViewModel(
     fun pilihFotoBaru(uri: Uri?) {
         _uiState.update { it.copy(uriFotoBaru = uri, errorFoto = null, pesanError = null) }
     }
+
+    private fun validasiInput(): Boolean {
+        val state = _uiState.value
+        val namaBersih = state.nama.trim()
+        val lokasiBersih = state.lokasi.trim()
+        val fasilitasBersih = state.fasilitas.trim()
+        val harga = state.hargaPerJam.toIntOrNull()
+
+        val errNama = when {
+            namaBersih.isBlank() -> "Nama lapangan wajib diisi"
+            namaBersih.length > 100 -> "Nama lapangan maksimal 100 karakter"
+            else -> null
+        }
+
+        val errJenis = if (state.jenis !in listOf("futsal", "badminton")) {
+            "Jenis lapangan harus futsal atau badminton"
+        } else null
+
+        val errLokasi = when {
+            lokasiBersih.isBlank() -> "Lokasi lapangan wajib diisi"
+            lokasiBersih.length > 200 -> "Lokasi lapangan maksimal 200 karakter"
+            else -> null
+        }
+
+        val errFasilitas = if (fasilitasBersih.length > 255) {
+            "Fasilitas maksimal 255 karakter"
+        } else null
+
+        val errHarga = when {
+            state.hargaPerJam.isBlank() -> "Harga per jam wajib diisi"
+            harga == null || harga <= 0 -> "Harga per jam harus berupa angka lebih dari 0"
+            else -> null
+        }
+
+        val errStatus = if (state.status !in listOf("aktif", "nonaktif")) {
+            "Status lapangan harus aktif atau nonaktif"
+        } else null
+
+        _uiState.update {
+            it.copy(
+                errorNama = errNama,
+                errorJenis = errJenis,
+                errorLokasi = errLokasi,
+                errorFasilitas = errFasilitas,
+                errorHarga = errHarga,
+                errorStatus = errStatus,
+                pesanError = null
+            )
+        }
+
+        return errNama == null &&
+                errJenis == null &&
+                errLokasi == null &&
+                errFasilitas == null &&
+                errHarga == null &&
+                errStatus == null
+    }
+
+    fun simpan(
+        context: Context,
+        onBerhasil: (pesan: String) -> Unit
+    ) {
+        if (!validasiInput() || _uiState.value.sedangMenyimpan) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenyimpan = true, pesanError = null, errorFoto = null) }
+            var fileSementara: File? = null
+
+            try {
+                val state = _uiState.value
+                val fotoPart = if (state.uriFotoBaru != null) {
+                    val hasilGambar = withContext(Dispatchers.IO) {
+                        MediaHelper.siapkanPartGambar(
+                            context = context.applicationContext,
+                            uri = state.uriFotoBaru,
+                            namaField = "foto"
+                        )
+                    }
+                    when (hasilGambar) {
+                        is HasilSiapkanGambar.Berhasil -> {
+                            fileSementara = hasilGambar.fileSementara
+                            hasilGambar.part
+                        }
+                        is HasilSiapkanGambar.Gagal -> {
+                            _uiState.update {
+                                it.copy(
+                                    sedangMenyimpan = false,
+                                    errorFoto = hasilGambar.pesan
+                                )
+                            }
+                            return@launch
+                        }
+                    }
+                } else {
+                    null
+                }
+
+                val hargaInt = state.hargaPerJam.toInt()
+                val response = if (state.idLapangan == null) {
+                    repositoriLapangan.tambahLapangan(
+                        nama = state.nama,
+                        jenis = state.jenis,
+                        lokasi = state.lokasi,
+                        deskripsi = state.deskripsi,
+                        fasilitas = state.fasilitas,
+                        hargaPerJam = hargaInt,
+                        status = state.status,
+                        fotoPart = fotoPart
+                    )
+                } else {
+                    repositoriLapangan.ubahLapangan(
+                        id = state.idLapangan,
+                        nama = state.nama,
+                        jenis = state.jenis,
+                        lokasi = state.lokasi,
+                        deskripsi = state.deskripsi,
+                        fasilitas = state.fasilitas,
+                        hargaPerJam = hargaInt,
+                        status = state.status,
+                        fotoPart = fotoPart
+                    )
+                }
+
+                if (response.isSuccessful) {
+                    val pesanDefault = if (state.idLapangan == null) {
+                        "Lapangan berhasil ditambahkan"
+                    } else {
+                        "Data lapangan berhasil diperbarui"
+                    }
+                    val pesan = response.body()?.message?.ifBlank { pesanDefault } ?: pesanDefault
+                    _uiState.update { it.copy(sedangMenyimpan = false) }
+                    onBerhasil(pesan)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMenyimpan = false,
+                            errorNama = infoError.errorField["nama"],
+                            errorJenis = infoError.errorField["jenis"],
+                            errorLokasi = infoError.errorField["lokasi"],
+                            errorFasilitas = infoError.errorField["fasilitas"],
+                            errorHarga = infoError.errorField["harga_per_jam"],
+                            errorStatus = infoError.errorField["status"],
+                            errorFoto = infoError.errorField["foto"],
+                            pesanError = infoError.pesan
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMenyimpan = false,
+                        pesanError = pesanDariException(e)
+                    )
+                }
+            } finally {
+                fileSementara?.delete()
+            }
+        }
+    }
 }
