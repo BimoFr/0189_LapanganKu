@@ -58,8 +58,50 @@ fun HalamanPlaceholderTab(
             verticalArrangement = Arrangement.Center,
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-
-            
+            KartuPermukaan(paddingIsi = PaddingValues(SpasiLapangan.xl)) {
+                Column(
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    modifier = Modifier.padding(vertical = SpasiLapangan.sm)
+                ) {
+                    Surface(
+                        color = EmeraldTint,
+                        shape = RoundedCornerShape(16.dp),
+                        modifier = Modifier.size(56.dp)
+                    ) {
+                        Box(contentAlignment = Alignment.Center) {
+                            Icon(
+                                imageVector = ikon,
+                                contentDescription = null,
+                                tint = EmeraldPrimary,
+                                modifier = Modifier.size(28.dp)
+                            )
+                        }
+                    }
+                    Spacer(modifier = Modifier.height(SpasiLapangan.lg))
+                    if (!sapaan.isNullOrBlank()) {
+                        Text(
+                            text = sapaan,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = EmeraldPrimary,
+                            textAlign = TextAlign.Center
+                        )
+                        Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+                    }
+                    Text(
+                        text = judul,
+                        style = MaterialTheme.typography.titleLarge,
+                        color = SlateInk,
+                        textAlign = TextAlign.Center
+                    )
+                    Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                    Text(
+                        text = deskripsi,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = SlateSecondary,
+                        textAlign = TextAlign.Center
+                    )
+                }
+            }
         }
     }
 }
