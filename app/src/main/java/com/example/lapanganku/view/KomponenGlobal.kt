@@ -494,3 +494,17 @@ fun DialogKonfirmasi(
         }
     )
 }
+
+@Composable
+fun LayarMemuat(modifier: Modifier = Modifier) {
+    Box(
+        modifier = modifier.fillMaxSize(),
+        contentAlignment = Alignment.Center
+    ) {
+        CircularProgressIndicator(
+            color = EmeraldPrimary,
+            strokeWidth = 3.dp,
+            modifier = Modifier.size(40.dp)
+        )
+    }
+}
