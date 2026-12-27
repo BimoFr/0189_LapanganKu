@@ -101,4 +101,37 @@ class FormLapanganViewModel(
             }
         }
     }
+
+    fun updateNama(nilai: String) {
+        _uiState.update { it.copy(nama = nilai, errorNama = null, pesanError = null) }
+    }
+
+    fun updateJenis(nilai: String) {
+        _uiState.update { it.copy(jenis = nilai, errorJenis = null, pesanError = null) }
+    }
+
+    fun updateLokasi(nilai: String) {
+        _uiState.update { it.copy(lokasi = nilai, errorLokasi = null, pesanError = null) }
+    }
+
+    fun updateDeskripsi(nilai: String) {
+        _uiState.update { it.copy(deskripsi = nilai, pesanError = null) }
+    }
+
+    fun updateFasilitas(nilai: String) {
+        _uiState.update { it.copy(fasilitas = nilai, errorFasilitas = null, pesanError = null) }
+    }
+
+    fun updateHargaPerJam(nilai: String) {
+        val hanyaAngka = nilai.filter { it.isDigit() }
+        _uiState.update { it.copy(hargaPerJam = hanyaAngka, errorHarga = null, pesanError = null) }
+    }
+
+    fun updateStatus(nilai: String) {
+        _uiState.update { it.copy(status = nilai, errorStatus = null, pesanError = null) }
+    }
+
+    fun pilihFotoBaru(uri: Uri?) {
+        _uiState.update { it.copy(uriFotoBaru = uri, errorFoto = null, pesanError = null) }
+    }
 }
