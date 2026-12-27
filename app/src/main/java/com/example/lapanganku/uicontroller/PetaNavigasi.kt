@@ -1,4 +1,10 @@
 package com.example.lapanganku.uicontroller
 
-class PetaNavigasi {
-}
+import androidx.compose.ui.graphics.vector.ImageVector
+
+private data class ItemTabNavigasi(
+    val route: String,
+    val labelRes: Int,
+    val ikonAktif: ImageVector,
+    val ikonNonAktif: ImageVector
+)
