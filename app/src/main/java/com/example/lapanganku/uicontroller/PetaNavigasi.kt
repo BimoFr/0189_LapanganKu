@@ -76,6 +76,31 @@ private data class ItemTabNavigasi(
 )
 
 @Composable
+private fun NavigasiAuth(
+    modifier: Modifier = Modifier,
+    navController: NavHostController = rememberNavController()
+) {
+    NavHost(
+        navController = navController,
+        startDestination = DestinasiLogin.route,
+        enterTransition = { fadeIn(animationSpec = tween(220)) },
+        exitTransition = { fadeOut(animationSpec = tween(180)) },
+        modifier = modifier
+    ) {
+        composable(DestinasiLogin.route) {
+            HalamanLogin(
+                onKeRegister = { navController.navigate(DestinasiRegister.route) }
+            )
+        }
+        composable(DestinasiRegister.route) {
+            HalamanRegister(
+                onKembaliKeLogin = { navController.popBackStack() }
+            )
+        }
+    }
+}
+
+@Composable
 private fun NavigasiPelanggan(
     sesi: SesiPengguna,
     sedangLogout: Boolean,
