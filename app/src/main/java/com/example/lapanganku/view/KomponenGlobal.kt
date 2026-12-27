@@ -1,34 +1,81 @@
 package com.example.lapanganku.view
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.ErrorOutline
+import androidx.compose.material.icons.rounded.Inbox
+import androidx.compose.material.icons.rounded.Info
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
+import androidx.compose.material.icons.rounded.WarningAmber
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.example.lapanganku.R
 import com.example.lapanganku.ui.theme.BorderHairline
 import com.example.lapanganku.ui.theme.ElevasiLapangan
 import com.example.lapanganku.ui.theme.EmeraldPrimary
+import com.example.lapanganku.ui.theme.ErrorContainerSoft
+import com.example.lapanganku.ui.theme.ErrorMutedRed
+import com.example.lapanganku.ui.theme.InfoContainer
+import com.example.lapanganku.ui.theme.InfoSlate
+import com.example.lapanganku.ui.theme.OnErrorContainerSoft
 import com.example.lapanganku.ui.theme.SlateInk
 import com.example.lapanganku.ui.theme.SlateMuted
+import com.example.lapanganku.ui.theme.SlateSecondary
+import com.example.lapanganku.ui.theme.SpasiLapangan
+import com.example.lapanganku.ui.theme.SuccessContainer
+import com.example.lapanganku.ui.theme.SuccessGreen
 import com.example.lapanganku.ui.theme.SurfaceSubtle
 import com.example.lapanganku.ui.theme.SurfaceWhite
-
+import com.example.lapanganku.ui.theme.WarningAmber
+import com.example.lapanganku.ui.theme.WarningContainer
+import com.example.lapanganku.viewmodel.formatLabelStatus
 
 enum class JenisBanner { ERROR, SUKSES, PERINGATAN, INFO }
 
@@ -123,5 +170,52 @@ fun TombolSekunder(
             text = teks,
             style = MaterialTheme.typography.labelLarge
         )
+    }
+}
+
+@Composable
+fun TombolDestruktif(
+    teks: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    sedangMemuat: Boolean = false,
+    ikon: ImageVector? = null
+) {
+    OutlinedButton(
+        onClick = onClick,
+        enabled = enabled && !sedangMemuat,
+        shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = SurfaceWhite,
+            contentColor = ErrorMutedRed,
+            disabledContentColor = SlateMuted
+        ),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+    ) {
+        if (sedangMemuat) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.2.dp,
+                color = ErrorMutedRed
+            )
+        } else {
+            if (ikon != null) {
+                Icon(
+                    imageVector = ikon,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
+            Text(
+                text = teks,
+                style = MaterialTheme.typography.labelLarge
+            )
+        }
     }
 }
