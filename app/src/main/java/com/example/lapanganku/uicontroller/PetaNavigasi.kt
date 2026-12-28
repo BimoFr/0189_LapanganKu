@@ -65,6 +65,7 @@ import com.example.lapanganku.uicontroller.route.DestinasiProfilPelanggan
 import com.example.lapanganku.uicontroller.route.DestinasiRegister
 import com.example.lapanganku.uicontroller.route.DestinasiTambahLapangan
 import com.example.lapanganku.view.HalamanAdminLapangan
+import com.example.lapanganku.view.HalamanAdminSlot
 import com.example.lapanganku.view.HalamanBerandaPelanggan
 import com.example.lapanganku.view.HalamanDetailLapangan
 import com.example.lapanganku.view.HalamanFormLapangan
@@ -366,11 +367,7 @@ private fun NavigasiAdmin(
                 )
             }
             composable(DestinasiAdminSlot.route) {
-                HalamanPlaceholderTab(
-                    judul = stringResource(R.string.judul_admin_slot),
-                    deskripsi = "Pengelolaan slot jadwal harian dan ketersediaan lapangan akan terhubung ke backend pada Modul Slot (REQ-14–REQ-16).",
-                    ikon = Icons.Rounded.Schedule
-                )
+                HalamanAdminSlot()
             }
             composable(DestinasiAdminBooking.route) {
                 HalamanPlaceholderTab(
