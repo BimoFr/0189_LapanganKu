@@ -389,3 +389,139 @@ fun BarFilterStatusSlot(
         }
     }
 }
+
+@Composable
+fun KartuSlotPelanggan(
+    slot: DataSlot,
+    terpilih: Boolean,
+    bisaDipilih: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val sudahLewat = apakahSlotSudahLewatWib(slot.tanggal, slot.jamMulai)
+    val aktifDipilih = bisaDipilih &&
+            slot.status.equals("tersedia", ignoreCase = true) &&
+            !sudahLewat
+
+    val warnaLatar = when {
+        terpilih -> EmeraldTint
+        !aktifDipilih -> SurfaceSubtle
+        else -> SurfaceWhite
+    }
+    val warnaBorder = when {
+        terpilih -> EmeraldPrimary
+        else -> BorderHairline
+    }
+
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(MaterialTheme.shapes.medium)
+            .clickable(enabled = aktifDipilih, onClick = onClick),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = warnaLatar),
+        border = BorderStroke(if (terpilih) 1.5.dp else 1.dp, warnaBorder),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpasiLapangan.md),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AccessTime,
+                        contentDescription = null,
+                        tint = if (aktifDipilih) EmeraldPrimary else SlateMuted,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Text(
+                        text = "${formatJam(slot.jamMulai)} –${formatJam(slot.jamSelesai)} WIB",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (aktifDipilih) SlateInk else SlateMuted
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(4.dp))
+
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Text(
+                        text = formatTanggal(slot.tanggal),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateSecondary
+                    )
+                    Text(
+                        text = "•",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateMuted
+                    )
+                    Text(
+                        text = formatRupiah(slot.harga),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = if (aktifDipilih) EmeraldPrimary else SlateMuted,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.width(SpasiLapangan.sm))
+
+            when {
+                terpilih -> {
+                    Surface(
+                        color = EmeraldContainer,
+                        shape = RoundedCornerShape(50)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = EmeraldPrimary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = "Dipilih",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = OnEmeraldContainer
+                            )
+                        }
+                    }
+                }
+
+                sudahLewat && slot.status.equals("tersedia", ignoreCase = true) -> {
+                    Surface(
+                        color = SurfaceWhite,
+                        shape = RoundedCornerShape(50),
+                        border = BorderStroke(1.dp, BorderHairline)
+                    ) {
+                        Text(
+                            text = "Lewat",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = SlateMuted,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+
+                else -> {
+                    LencanaStatus(status = slot.status)
+                }
+            }
+        }
+    }
+}
