@@ -441,3 +441,93 @@ private fun PemilihLapanganSlot(
         }
     }
 }
+
+@Composable
+private fun DialogPilihLapanganSlot(
+    daftarLapangan: List<DataLapangan>,
+    idTerpilih: Int?,
+    onPilih: (DataLapangan) -> Unit,
+    onBatal: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onBatal,
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.large,
+        title = {
+            Text(
+                text = "Pilih Lapangan",
+                style = MaterialTheme.typography.titleLarge,
+                color = SlateInk
+            )
+        },
+        text = {
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 360.dp),
+                verticalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+            ) {
+                items(
+                    items = daftarLapangan,
+                    key = { it.id }
+                ) { lapangan ->
+                    val aktif = lapangan.id == idTerpilih
+                    Surface(
+                        color = if (aktif) EmeraldTint else SurfaceSubtle,
+                        shape = MaterialTheme.shapes.medium,
+                        border = BorderStroke(
+                            width = if (aktif) 1.5.dp else 1.dp,
+                            color = if (aktif) EmeraldPrimary else BorderHairline
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clip(MaterialTheme.shapes.medium)
+                            .clickable { onPilih(lapangan) }
+                    ) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = lapangan.nama,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = if (aktif) OnEmeraldContainer else SlateInk,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                                Spacer(modifier = Modifier.height(2.dp))
+                                Text(
+                                    text = "${lapangan.jenis.replaceFirstChar { it.uppercase() }} · ${formatRupiah(lapangan.hargaPerJam)}/jam",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = SlateSecondary
+                                )
+                            }
+                            if (aktif) {
+                                Icon(
+                                    imageVector = Icons.Rounded.CheckCircle,
+                                    contentDescription = null,
+                                    tint = EmeraldPrimary,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            } else {
+                                LencanaStatus(status = lapangan.status)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onBatal) {
+                Text(
+                    text = "Tutup",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SlateSecondary
+                )
+            }
+        }
+    )
+}
