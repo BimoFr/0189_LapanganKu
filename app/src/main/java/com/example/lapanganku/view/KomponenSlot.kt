@@ -525,3 +525,153 @@ fun KartuSlotPelanggan(
         }
     }
 }
+
+@Composable
+fun KartuSlotAdmin(
+    slot: DataSlot,
+    onUbah: () -> Unit,
+    onHapus: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val terkunciDipesan = slot.status.equals("dipesan", ignoreCase = true)
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, BorderHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpasiLapangan.lg)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.CalendarToday,
+                        contentDescription = null,
+                        tint = SlateMuted,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Text(
+                        text = formatTanggal(slot.tanggal),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = SlateSecondary
+                    )
+                }
+                LencanaStatus(status = slot.status)
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.AccessTime,
+                        contentDescription = null,
+                        tint = EmeraldPrimary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Text(
+                        text = "${formatJam(slot.jamMulai)} –${formatJam(slot.jamSelesai)} WIB",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = SlateInk
+                    )
+                }
+                Text(
+                    text = formatRupiah(slot.harga),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldPrimary
+                )
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+            HorizontalDivider(color = BorderHairline)
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            if (terkunciDipesan) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    modifier = Modifier.padding(vertical = 4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Lock,
+                        contentDescription = null,
+                        tint = SlateMuted,
+                        modifier = Modifier.size(15.dp)
+                    )
+                    Text(
+                        text = "Slot sedang dipesan pelanggan dan tidak dapat diubah atau dihapus.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateMuted
+                    )
+                }
+            } else {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                ) {
+                    OutlinedButton(
+                        onClick = onUbah,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, BorderHairline),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Edit,
+                            contentDescription = null,
+                            tint = SlateInk,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Ubah",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = SlateInk
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onHapus,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Delete,
+                            contentDescription = null,
+                            tint = ErrorMutedRed,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Hapus",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ErrorMutedRed
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
