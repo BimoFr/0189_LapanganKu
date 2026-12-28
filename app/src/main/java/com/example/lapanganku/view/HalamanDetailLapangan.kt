@@ -19,9 +19,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocationOn
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -30,9 +32,13 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -41,6 +47,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lapanganku.R
+import com.example.lapanganku.modeldata.DataLapangan
+import com.example.lapanganku.modeldata.DataSlot
 import com.example.lapanganku.repositori.KonfigurasiApi
 import com.example.lapanganku.ui.theme.BackgroundOffWhite
 import com.example.lapanganku.ui.theme.BorderHairline
@@ -53,7 +61,9 @@ import com.example.lapanganku.ui.theme.SurfaceSubtle
 import com.example.lapanganku.ui.theme.SurfaceWhite
 import com.example.lapanganku.viewmodel.DetailLapanganViewModel
 import com.example.lapanganku.viewmodel.PenyediaViewModel
+import com.example.lapanganku.viewmodel.formatJam
 import com.example.lapanganku.viewmodel.formatRupiah
+import com.example.lapanganku.viewmodel.formatTanggal
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -62,10 +72,12 @@ fun HalamanDetailLapangan(
     adalahAdmin: Boolean,
     onKembali: () -> Unit,
     onUbahLapangan: ((Int) -> Unit)? = null,
+    onPesanSlot: ((DataLapangan, DataSlot) -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: DetailLapanganViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    var tampilkanKalender by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(lapanganId) {
         viewModel.muatDetail(lapanganId)
@@ -94,16 +106,72 @@ fun HalamanDetailLapangan(
         },
         bottomBar = {
             val data = uiState.lapangan
-            if (adalahAdmin && data != null && onUbahLapangan != null) {
-                Surface(color = SurfaceWhite) {
-                    Column(modifier = Modifier.navigationBarsPadding()) {
-                        HorizontalDivider(color = BorderHairline)
-                        Box(modifier = Modifier.padding(SpasiLapangan.lg)) {
-                            TombolUtama(
-                                teks = stringResource(R.string.judul_edit_lapangan),
-                                onClick = { onUbahLapangan(data.id) },
-                                ikon = Icons.Rounded.Edit
-                            )
+            val slotDipilih = uiState.slotTerpilih
+
+            when {
+                adalahAdmin && data != null && onUbahLapangan != null -> {
+                    Surface(color = SurfaceWhite) {
+                        Column(modifier = Modifier.navigationBarsPadding()) {
+                            HorizontalDivider(color = BorderHairline)
+                            Box(modifier = Modifier.padding(SpasiLapangan.lg)) {
+                                TombolUtama(
+                                    teks = stringResource(R.string.judul_edit_lapangan),
+                                    onClick = { onUbahLapangan(data.id) },
+                                    ikon = Icons.Rounded.Edit
+                                )
+                            }
+                        }
+                    }
+                }
+
+                !adalahAdmin && data != null && slotDipilih != null -> {
+                    Surface(color = SurfaceWhite) {
+                        Column(modifier = Modifier.navigationBarsPadding()) {
+                            HorizontalDivider(color = BorderHairline)
+                            Column(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(SpasiLapangan.lg),
+                                verticalArrangement = Arrangement.spacedBy(SpasiLapangan.md)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Column(modifier = Modifier.weight(1f)) {
+                                        Text(
+                                            text = "Slot Terpilih",
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = SlateMuted
+                                        )
+                                        Text(
+                                            text = "${formatTanggal(slotDipilih.tanggal)} · ${formatJam(slotDipilih.jamMulai)}–${formatJam(slotDipilih.jamSelesai)}",
+                                            style = MaterialTheme.typography.titleSmall,
+                                            color = SlateInk
+                                        )
+                                    }
+                                    Text(
+                                        text = formatRupiah(slotDipilih.harga),
+                                        style = MaterialTheme.typography.titleMedium,
+                                        fontWeight = FontWeight.Bold,
+                                        color = EmeraldPrimary
+                                    )
+                                }
+
+                                if (onPesanSlot != null) {
+                                    TombolUtama(
+                                        teks = "Pesan Slot Ini",
+                                        onClick = { onPesanSlot(data, slotDipilih) },
+                                        ikon = Icons.Rounded.CalendarMonth
+                                    )
+                                } else {
+                                    BannerPesan(
+                                        pesan = "Slot sudah dipilih. Tombol konfirmasi pemesanan akan aktif pada tahap Modul Booking (REQ-17).",
+                                        jenis = JenisBanner.INFO
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -242,6 +310,118 @@ fun HalamanDetailLapangan(
                             }
                         }
 
+                        // Kartu Jadwal & Slot Tersedia (REQ-14, REQ-16)
+                        KartuPermukaan {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column {
+                                    Text(
+                                        text = "Jadwal & Slot Lapangan",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = SlateInk
+                                    )
+                                    Text(
+                                        text = if (adalahAdmin) {
+                                            "Pratinjau jadwal yang terdaftar untuk lapangan ini"
+                                        } else {
+                                            "Pilih tanggal & jam tersedia (maks. 92 hari ke depan)"
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SlateMuted
+                                    )
+                                }
+                            }
+
+                            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                            BarFilterTanggalCepat(
+                                tanggalTerpilih = uiState.tanggalFilter,
+                                onPilihTanggal = viewModel::pilihTanggalFilter,
+                                onBukaKalender = { tampilkanKalender = true }
+                            )
+
+                            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                            when {
+                                uiState.sedangMemuatSlot -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = SpasiLapangan.xl),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            color = EmeraldPrimary,
+                                            strokeWidth = 2.5.dp,
+                                            modifier = Modifier.size(30.dp)
+                                        )
+                                    }
+                                }
+
+                                uiState.pesanErrorSlot != null -> {
+                                    BannerPesan(
+                                        pesan = uiState.pesanErrorSlot!!,
+                                        jenis = JenisBanner.ERROR
+                                    )
+                                    Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+                                    TextButton(onClick = { viewModel.muatSlot() }) {
+                                        Text(
+                                            text = "Muat Ulang Slot",
+                                            color = EmeraldPrimary,
+                                            style = MaterialTheme.typography.labelLarge
+                                        )
+                                    }
+                                }
+
+                                uiState.daftarSlot.isEmpty() -> {
+                                    Surface(
+                                        color = SurfaceSubtle,
+                                        shape = MaterialTheme.shapes.medium,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier.padding(SpasiLapangan.lg)
+                                        ) {
+                                            Text(
+                                                text = "Belum ada slot jadwal",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = SlateInk
+                                            )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = if (uiState.tanggalFilter != null) {
+                                                    "Tidak ada jadwal untuk ${formatTanggal(uiState.tanggalFilter)}. Coba pilih tanggal lain."
+                                                } else {
+                                                    "Admin belum menambahkan jadwal untuk lapangan ini."
+                                                },
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = SlateSecondary
+                                            )
+                                        }
+                                    }
+                                }
+
+                                else -> {
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                                    ) {
+                                        uiState.daftarSlot.forEach { slot ->
+                                            KartuSlotPelanggan(
+                                                slot = slot,
+                                                terpilih = uiState.slotTerpilih?.id == slot.id,
+                                                bisaDipilih = !adalahAdmin,
+                                                onClick = { viewModel.pilihSlot(slot) }
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
                         // Kartu Fasilitas
                         KartuPermukaan {
                             Text(
@@ -298,10 +478,10 @@ fun HalamanDetailLapangan(
                             )
                         }
 
-                        // Informasi Kesiapan Modul Berikutnya (tanpa dummy data/tombol mati)
+                        // Informasi Kesiapan Modul Ulasan
                         if (!adalahAdmin) {
                             BannerPesan(
-                                pesan = "Pemilihan tanggal, slot jadwal tersedia, pemesanan (Booking), dan daftar ulasan akan tampil di halaman ini pada Modul Slot (REQ-14) dan Ulasan (REQ-28).",
+                                pesan = "Daftar ulasan dan rating pelanggan akan ditampilkan di bagian ini pada Modul Ulasan (REQ-28).",
                                 jenis = JenisBanner.INFO
                             )
                         }
@@ -309,5 +489,17 @@ fun HalamanDetailLapangan(
                 }
             }
         }
+    }
+
+    if (tampilkanKalender) {
+        DialogPilihTanggalSlot(
+            tanggalAwal = uiState.tanggalFilter,
+            batasiRentang92Hari = !adalahAdmin,
+            onPilihTanggal = { tanggalBaru ->
+                tampilkanKalender = false
+                viewModel.pilihTanggalFilter(tanggalBaru)
+            },
+            onBatal = { tampilkanKalender = false }
+        )
     }
 }
