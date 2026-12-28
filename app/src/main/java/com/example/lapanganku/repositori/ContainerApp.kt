@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import com.example.lapanganku.apiservice.ServiceApiAuth
 import com.example.lapanganku.apiservice.ServiceApiLapangan
+import com.example.lapanganku.apiservice.ServiceApiSlot
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -30,6 +31,7 @@ interface ContainerApp {
     val tokenManager: TokenManager
     val repositoriAuth: RepositoriAuth
     val repositoriLapangan: RepositoriLapangan
+    val repositoriSlot: RepositoriSlot
     val retrofitTerproteksi: Retrofit
 }
 
@@ -86,12 +88,20 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofitTerproteksi.create(ServiceApiLapangan::class.java)
     }
 
+    private val serviceApiSlot: ServiceApiSlot by lazy {
+        retrofitTerproteksi.create(ServiceApiSlot::class.java)
+    }
+
     override val repositoriAuth: RepositoriAuth by lazy {
         JaringanRepositoriAuth(serviceApiAuth, tokenManager)
     }
 
     override val repositoriLapangan: RepositoriLapangan by lazy {
         JaringanRepositoriLapangan(serviceApiLapangan)
+    }
+
+    override val repositoriSlot: RepositoriSlot by lazy {
+        JaringanRepositoriSlot(serviceApiSlot)
     }
 }
 
