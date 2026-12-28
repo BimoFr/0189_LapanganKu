@@ -730,3 +730,74 @@ private fun SheetFormSlot(
         )
     }
 }
+
+@Composable
+private fun BidangPilihWaktu(
+    label: String,
+    nilaiTampil: String,
+    ikon: ImageVector,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    teksBantuan: String? = null,
+    pesanError: String? = null,
+    enabled: Boolean = true
+) {
+    Column(modifier = modifier) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            color = if (pesanError != null) ErrorMutedRed else SlateSecondary
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Surface(
+            onClick = { if (enabled) onClick() },
+            enabled = enabled,
+            shape = MaterialTheme.shapes.medium,
+            color = if (enabled) SurfaceWhite else SurfaceSubtle,
+            border = BorderStroke(
+                width = 1.dp,
+                color = if (pesanError != null) ErrorMutedRed else BorderHairline
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 14.dp)
+            ) {
+                Icon(
+                    imageVector = ikon,
+                    contentDescription = null,
+                    tint = if (pesanError != null) ErrorMutedRed else EmeraldPrimary,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = nilaiTampil,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SlateInk,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        when {
+            pesanError != null -> {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = pesanError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = ErrorMutedRed
+                )
+            }
+
+            teksBantuan != null -> {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = teksBantuan,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SlateMuted
+                )
+            }
+        }
+    }
+}
