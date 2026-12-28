@@ -144,4 +144,59 @@ class FormSlotViewModel(
                 errHarga == null &&
                 errStatus == null
     }
+
+    fun simpan(onBerhasil: (pesan: String) -> Unit) {
+        if (!validasiInput() || _uiState.value.sedangMenyimpan) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenyimpan = true, pesanError = null) }
+            try {
+                val state = _uiState.value
+                val request = SlotRequest(
+                    tanggal = state.tanggal.trim(),
+                    jamMulai = normalisasiJam(state.jamMulai)!!,
+                    jamSelesai = normalisasiJam(state.jamSelesai)!!,
+                    harga = state.harga.toInt(),
+                    status = state.status
+                )
+
+                val response = if (state.idSlot == null) {
+                    repositoriSlot.tambahSlot(state.lapanganId, request)
+                } else {
+                    repositoriSlot.ubahSlot(state.idSlot, request)
+                }
+
+                if (response.isSuccessful) {
+                    val pesanDefault = if (state.idSlot == null) {
+                        "Slot jadwal berhasil ditambahkan"
+                    } else {
+                        "Slot jadwal berhasil diperbarui"
+                    }
+                    val pesan = response.body()?.message?.ifBlank { pesanDefault } ?: pesanDefault
+                    _uiState.update { it.copy(sedangMenyimpan = false) }
+                    onBerhasil(pesan)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMenyimpan = false,
+                            errorTanggal = infoError.errorField["tanggal"],
+                            errorJamMulai = infoError.errorField["jam_mulai"],
+                            errorJamSelesai = infoError.errorField["jam_selesai"],
+                            errorHarga = infoError.errorField["harga"],
+                            errorStatus = infoError.errorField["status"],
+                            pesanError = infoError.pesan
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMenyimpan = false,
+                        pesanError = pesanDariException(e)
+                    )
+                }
+            }
+        }
+    }
 }
