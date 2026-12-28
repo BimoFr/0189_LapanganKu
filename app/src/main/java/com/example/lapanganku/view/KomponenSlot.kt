@@ -179,3 +179,84 @@ fun DialogPilihTanggalSlot(
         )
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun DialogPilihJamSlot(
+    judul: String,
+    jamAwal: String,
+    onPilihJam: (String) -> Unit,
+    onBatal: () -> Unit
+) {
+    val bagian = jamAwal.trim().split(":")
+    val jamInisial = bagian.getOrNull(0)?.toIntOrNull()?.coerceIn(0, 23) ?: 8
+    val menitInisial = bagian.getOrNull(1)?.toIntOrNull()?.coerceIn(0, 59) ?: 0
+
+    val timePickerState = rememberTimePickerState(
+        initialHour = jamInisial,
+        initialMinute = menitInisial,
+        is24Hour = true
+    )
+
+    AlertDialog(
+        onDismissRequest = onBatal,
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.large,
+        title = {
+            Text(
+                text = judul,
+                style = MaterialTheme.typography.titleLarge,
+                color = SlateInk
+            )
+        },
+        text = {
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                TimePicker(
+                    state = timePickerState,
+                    colors = TimePickerDefaults.colors(
+                        clockDialColor = SurfaceSubtle,
+                        selectorColor = EmeraldPrimary,
+                        containerColor = SurfaceWhite,
+                        clockDialSelectedContentColor = Color.White,
+                        clockDialUnselectedContentColor = SlateInk,
+                        timeSelectorSelectedContainerColor = EmeraldTint,
+                        timeSelectorUnselectedContainerColor = SurfaceSubtle,
+                        timeSelectorSelectedContentColor = OnEmeraldContainer,
+                        timeSelectorUnselectedContentColor = SlateInk
+                    )
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onBatal) {
+                Text(
+                    text = "Batal",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SlateSecondary
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    val hasil = String.format(
+                        Locale.US,
+                        "%02d:%02d",
+                        timePickerState.hour,
+                        timePickerState.minute
+                    )
+                    onPilihJam(hasil)
+                }
+            ) {
+                Text(
+                    text = "Pilih",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = EmeraldPrimary
+                )
+            }
+        }
+    )
+}
