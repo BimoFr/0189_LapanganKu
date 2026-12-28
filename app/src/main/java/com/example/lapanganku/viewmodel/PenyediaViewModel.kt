@@ -15,7 +15,19 @@ object PenyediaViewModel {
         initializer { LoginViewModel(aplikasiLapanganKu().container.repositoriAuth) }
         initializer { RegisterViewModel(aplikasiLapanganKu().container.repositoriAuth) }
         initializer { DaftarLapanganViewModel(aplikasiLapanganKu().container.repositoriLapangan) }
-        initializer { DetailLapanganViewModel(aplikasiLapanganKu().container.repositoriLapangan) }
+        initializer {
+            DetailLapanganViewModel(
+                aplikasiLapanganKu().container.repositoriLapangan,
+                aplikasiLapanganKu().container.repositoriSlot
+            )
+        }
         initializer { FormLapanganViewModel(aplikasiLapanganKu().container.repositoriLapangan) }
+        initializer {
+            AdminSlotViewModel(
+                aplikasiLapanganKu().container.repositoriLapangan,
+                aplikasiLapanganKu().container.repositoriSlot
+            )
+        }
+        initializer { FormSlotViewModel(aplikasiLapanganKu().container.repositoriSlot) }
     }
 }
