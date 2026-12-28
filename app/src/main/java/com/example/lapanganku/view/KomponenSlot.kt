@@ -260,3 +260,132 @@ fun DialogPilihJamSlot(
         }
     )
 }
+
+@Composable
+fun BarFilterTanggalCepat(
+    tanggalTerpilih: String?,
+    onPilihTanggal: (String?) -> Unit,
+    onBukaKalender: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val hariIni = remember { tanggalHariIniWib() }
+    val besok = remember { tanggalTambahHariWib(1) }
+    val lusa = remember { tanggalTambahHariWib(2) }
+
+    val opsiCepat = remember(hariIni, besok, lusa) {
+        listOf(
+            null to "Semua Tanggal",
+            hariIni to "Hari Ini",
+            besok to "Besok",
+            lusa to formatTanggal(lusa)
+        )
+    }
+    val adalahTanggalKustom = tanggalTerpilih != null &&
+            tanggalTerpilih !in listOf(hariIni, besok, lusa)
+
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+    ) {
+        items(opsiCepat) { (nilai, label) ->
+            val aktif = tanggalTerpilih == nilai
+            FilterChip(
+                selected = aktif,
+                onClick = { onPilihTanggal(nilai) },
+                label = {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                shape = RoundedCornerShape(50),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = aktif,
+                    borderColor = BorderHairline,
+                    selectedBorderColor = EmeraldPrimary
+                ),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = SurfaceWhite,
+                    labelColor = SlateSecondary,
+                    selectedContainerColor = EmeraldPrimary,
+                    selectedLabelColor = Color.White
+                )
+            )
+        }
+
+        item {
+            FilterChip(
+                selected = adalahTanggalKustom,
+                onClick = onBukaKalender,
+                label = {
+                    Text(
+                        text = if (adalahTanggalKustom) formatTanggal(tanggalTerpilih) else "Kalender",
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Rounded.CalendarToday,
+                        contentDescription = null,
+                        modifier = Modifier.size(15.dp)
+                    )
+                },
+                shape = RoundedCornerShape(50),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = adalahTanggalKustom,
+                    borderColor = BorderHairline,
+                    selectedBorderColor = EmeraldPrimary
+                ),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = SurfaceWhite,
+                    labelColor = SlateSecondary,
+                    iconColor = EmeraldPrimary,
+                    selectedContainerColor = EmeraldPrimary,
+                    selectedLabelColor = Color.White,
+                    selectedLeadingIconColor = Color.White
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun BarFilterStatusSlot(
+    statusTerpilih: String?,
+    onPilihStatus: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+    ) {
+        items(opsiFilterStatusSlot) { (nilai, label) ->
+            val aktif = statusTerpilih == nilai
+            FilterChip(
+                selected = aktif,
+                onClick = { onPilihStatus(nilai) },
+                label = {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                shape = RoundedCornerShape(50),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = aktif,
+                    borderColor = BorderHairline,
+                    selectedBorderColor = EmeraldPrimary
+                ),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = SurfaceWhite,
+                    labelColor = SlateSecondary,
+                    selectedContainerColor = EmeraldTint,
+                    selectedLabelColor = OnEmeraldContainer
+                )
+            )
+        }
+    }
+}
