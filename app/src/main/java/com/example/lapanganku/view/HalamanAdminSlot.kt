@@ -531,3 +531,202 @@ private fun DialogPilihLapanganSlot(
         }
     )
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SheetFormSlot(
+    viewModel: FormSlotViewModel,
+    onTutup: () -> Unit,
+    onBerhasil: (String) -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    var tampilkanDatePicker by rememberSaveable { mutableStateOf(false) }
+    var tampilkanJamMulai by rememberSaveable { mutableStateOf(false) }
+    var tampilkanJamSelesai by rememberSaveable { mutableStateOf(false) }
+
+    ModalBottomSheet(
+        onDismissRequest = { if (!uiState.sedangMenyimpan) onTutup() },
+        sheetState = sheetState,
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.extraLarge
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = SpasiLapangan.xl,
+                    end = SpasiLapangan.xl,
+                    bottom = SpasiLapangan.xl
+                ),
+            verticalArrangement = Arrangement.spacedBy(SpasiLapangan.md)
+        ) {
+            Column {
+                Text(
+                    text = if (uiState.adalahModeUbah) "Ubah Slot Jadwal" else "Tambah Slot Jadwal",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SlateInk
+                )
+                if (uiState.namaLapangan.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = uiState.namaLapangan,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = EmeraldPrimary
+                    )
+                }
+            }
+
+            HorizontalDivider(color = BorderHairline)
+
+            // Pemilih Tanggal (terkunci hari ini s.d. +92 hari)
+            BidangPilihWaktu(
+                label = "Tanggal Jadwal",
+                nilaiTampil = formatTanggal(uiState.tanggal),
+                ikon = Icons.Rounded.CalendarToday,
+                teksBantuan = "Hari ini s.d. maksimal $MAKS_HARI_SLOT hari ke depan",
+                pesanError = uiState.errorTanggal,
+                enabled = !uiState.sedangMenyimpan,
+                onClick = { tampilkanDatePicker = true }
+            )
+
+            // Pemilih Jam Mulai & Jam Selesai (TimePicker 24 Jam)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.md)
+            ) {
+                BidangPilihWaktu(
+                    label = "Jam Mulai",
+                    nilaiTampil = "${uiState.jamMulai} WIB",
+                    ikon = Icons.Rounded.AccessTime,
+                    pesanError = uiState.errorJamMulai,
+                    enabled = !uiState.sedangMenyimpan,
+                    onClick = { tampilkanJamMulai = true },
+                    modifier = Modifier.weight(1f)
+                )
+
+                BidangPilihWaktu(
+                    label = "Jam Selesai",
+                    nilaiTampil = "${uiState.jamSelesai} WIB",
+                    ikon = Icons.Rounded.AccessTime,
+                    pesanError = uiState.errorJamSelesai,
+                    enabled = !uiState.sedangMenyimpan,
+                    onClick = { tampilkanJamSelesai = true },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            // Input Harga Slot
+            val hargaPreview = uiState.harga.toIntOrNull()?.takeIf { it > 0 }?.let {
+                "Preview: ${formatRupiah(it)}"
+            }
+            InputTeksLapangan(
+                nilai = uiState.harga,
+                onNilaiChange = viewModel::updateHarga,
+                label = "Harga Slot (Rp)",
+                placeholder = "120000",
+                pesanError = uiState.errorHarga,
+                teksBantuan = hargaPreview ?: "Masukkan nominal angka bulat tanpa titik",
+                ikonDepan = Icons.Rounded.Payments,
+                enabled = !uiState.sedangMenyimpan,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = KeyboardType.Number,
+                    imeAction = ImeAction.Done
+                )
+            )
+
+            // Pemilih Status Slot (Tersedia / Ditutup)
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    text = "Status Slot",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SlateSecondary
+                )
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                ) {
+                    listOf("tersedia" to "Tersedia", "ditutup" to "Ditutup").forEach { (nilai, label) ->
+                        val aktif = uiState.status == nilai
+                        Surface(
+                            onClick = {
+                                if (!uiState.sedangMenyimpan) viewModel.updateStatus(nilai)
+                            },
+                            enabled = !uiState.sedangMenyimpan,
+                            shape = MaterialTheme.shapes.medium,
+                            color = if (aktif) EmeraldTint else SurfaceWhite,
+                            border = BorderStroke(
+                                width = if (aktif) 1.5.dp else 1.dp,
+                                color = if (aktif) EmeraldPrimary else BorderHairline
+                            ),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.padding(vertical = 12.dp)
+                            ) {
+                                Text(
+                                    text = label,
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = if (aktif) OnEmeraldContainer else SlateSecondary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            uiState.pesanError?.let { pesan ->
+                BannerPesan(pesan = pesan, jenis = JenisBanner.ERROR)
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+
+            TombolUtama(
+                teks = if (uiState.adalahModeUbah) "Simpan Perubahan" else "Simpan Slot",
+                onClick = { viewModel.simpan(onBerhasil) },
+                sedangMemuat = uiState.sedangMenyimpan
+            )
+        }
+    }
+
+    if (tampilkanDatePicker) {
+        DialogPilihTanggalSlot(
+            tanggalAwal = uiState.tanggal,
+            batasiRentang92Hari = true,
+            onPilihTanggal = { tanggalBaru ->
+                tampilkanDatePicker = false
+                viewModel.updateTanggal(tanggalBaru)
+            },
+            onBatal = { tampilkanDatePicker = false }
+        )
+    }
+
+    if (tampilkanJamMulai) {
+        DialogPilihJamSlot(
+            judul = "Pilih Jam Mulai",
+            jamAwal = uiState.jamMulai,
+            onPilihJam = { jamBaru ->
+                tampilkanJamMulai = false
+                viewModel.updateJamMulai(jamBaru)
+            },
+            onBatal = { tampilkanJamMulai = false }
+        )
+    }
+
+    if (tampilkanJamSelesai) {
+        DialogPilihJamSlot(
+            judul = "Pilih Jam Selesai",
+            jamAwal = uiState.jamSelesai,
+            onPilihJam = { jamBaru ->
+                tampilkanJamSelesai = false
+                viewModel.updateJamSelesai(jamBaru)
+            },
+            onBatal = { tampilkanJamSelesai = false }
+        )
+    }
+}
