@@ -31,3 +31,63 @@ data class UIStateAdminSlot(
     val pesanAksi: String? = null,
     val aksiGagal: Boolean = false
 )
+
+class AdminSlotViewModel(
+    private val repositoriLapangan: RepositoriLapangan,
+    private val repositoriSlot: RepositoriSlot
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(UIStateAdminSlot())
+    val uiState: StateFlow<UIStateAdminSlot> = _uiState.asStateFlow()
+
+    init {
+        muatLapangan()
+    }
+
+    fun muatLapangan() {
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMemuatLapangan = true, pesanErrorLapangan = null) }
+            try {
+                val response = repositoriLapangan.ambilDaftarLapangan(page = 1, limit = 20)
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    val listLapangan = body.data.orEmpty()
+                    val sebelumnya = _uiState.value.lapanganTerpilih
+                    val terpilih = listLapangan.firstOrNull { it.id == sebelumnya?.id }
+                        ?: listLapangan.firstOrNull()
+
+                    _uiState.update {
+                        it.copy(
+                            daftarLapangan = listLapangan,
+                            lapanganTerpilih = terpilih,
+                            sedangMemuatLapangan = false,
+                            pesanErrorLapangan = null
+                        )
+                    }
+
+                    if (terpilih != null) {
+                        muatSlot(resetHalaman = true)
+                    } else {
+                        _uiState.update {
+                            it.copy(daftarSlot = emptyList(), totalData = 0, totalHalaman = 1)
+                        }
+                    }
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuatLapangan = false,
+                            pesanErrorLapangan = parseErrorResponse(response).pesan
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMemuatLapangan = false,
+                        pesanErrorLapangan = pesanDariException(e)
+                    )
+                }
+            }
+        }
+    }
+}
