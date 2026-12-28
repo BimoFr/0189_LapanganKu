@@ -45,7 +45,7 @@ Aplikasi mobile Android **LapanganKu** (pemesanan lapangan futsal dan badminton)
    Ikuti panduan pada repository `BimoFr/0189_API_LapanganKu` hingga server Express & MySQL aktif di port `3000`.
 2. **Clone repository mobile dan buka di Android Studio:**
    ```bash
-   git clone [https://github.com/BimoFr/0189_LapanganKu.git](https://github.com/BimoFr/0189_LapanganKu.git)
+   git clone https://github.com/BimoFr/0189_LapanganKu
    ```
 3. **Sinkronisasi Gradle:**
    Tunggu proses **Gradle Sync** selesai dan pastikan seluruh dependensi terunduh.
