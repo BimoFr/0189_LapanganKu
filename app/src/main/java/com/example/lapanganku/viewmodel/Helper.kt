@@ -8,7 +8,18 @@ import java.io.IOException
 import java.net.ConnectException
 import java.net.SocketTimeoutException
 import java.text.NumberFormat
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
+
+const val MAKS_HARI_SLOT = 92
+
+private val ZONA_WIB: TimeZone = TimeZone.getTimeZone("GMT+07:00")
+private val ZONA_UTC: TimeZone = TimeZone.getTimeZone("UTC")
+private val REGEX_TANGGAL = Regex("^\\d{4}-\\d{2}-\\d{2}$")
+private val REGEX_JAM = Regex("^([01]\\d|2[0-3]):([0-5]\\d)(?::([0-5]\\d))?$")
 
 private val jsonParser = Json {
     ignoreUnknownKeys = true
@@ -98,4 +109,71 @@ fun formatLabelStatus(status: String): String = when (status.lowercase()) {
     "terverifikasi" -> "Terverifikasi"
     "ditolak" -> "Ditolak"
     else -> status.replace("_", " ").replaceFirstChar { it.uppercase() }
+}
+
+fun tanggalHariIniWib(): String = tanggalTambahHariWib(0)
+
+fun tanggalTambahHariWib(jumlahHari: Int): String {
+    val cal = Calendar.getInstance(ZONA_WIB)
+    cal.add(Calendar.DAY_OF_YEAR, jumlahHari)
+    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        timeZone = ZONA_WIB
+    }
+    return sdf.format(cal.time)
+}
+
+fun tanggalMaksSlotWib(): String = tanggalTambahHariWib(MAKS_HARI_SLOT)
+
+fun jamSekarangWib(): String {
+    val sdf = SimpleDateFormat("HH:mm:ss", Locale.US).apply {
+        timeZone = ZONA_WIB
+    }
+    return sdf.format(Date())
+}
+
+fun apakahFormatTanggalValid(tanggal: String): Boolean {
+    if (!REGEX_TANGGAL.matches(tanggal)) return false
+    return try {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = ZONA_UTC
+            isLenient = false
+        }
+        sdf.parse(tanggal) != null
+    } catch (_: Exception) {
+        false
+    }
+}
+
+fun normalisasiJam(jam: String): String? {
+    val match = REGEX_JAM.matchEntire(jam.trim()) ?: return null
+    val jamBagian = match.groupValues[1]
+    val menitBagian = match.groupValues[2]
+    val detikBagian = match.groupValues[3].ifBlank { "00" }
+    return "$jamBagian:$menitBagian:$detikBagian"
+}
+
+fun formatTanggalDariMillisUtc(millisUtc: Long): String {
+    val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+        timeZone = ZONA_UTC
+    }
+    return sdf.format(Date(millisUtc))
+}
+
+fun millisUtcDariTanggal(tanggal: String): Long? {
+    if (!apakahFormatTanggalValid(tanggal)) return null
+    return try {
+        val sdf = SimpleDateFormat("yyyy-MM-dd", Locale.US).apply {
+            timeZone = ZONA_UTC
+            isLenient = false
+        }
+        sdf.parse(tanggal)?.time
+    } catch (_: Exception) {
+        null
+    }
+}
+
+fun apakahSlotSudahLewatWib(tanggal: String, jamMulai: String): Boolean {
+    val hariIni = tanggalHariIniWib()
+    val jamNorm = normalisasiJam(jamMulai) ?: return false
+    return tanggal < hariIni || (tanggal == hariIni && jamNorm <= jamSekarangWib())
 }
