@@ -90,4 +90,156 @@ class AdminSlotViewModel(
             }
         }
     }
+
+    fun pilihLapangan(lapangan: DataLapangan) {
+        if (_uiState.value.lapanganTerpilih?.id == lapangan.id) return
+        _uiState.update {
+            it.copy(
+                lapanganTerpilih = lapangan,
+                daftarSlot = emptyList(),
+                pesanAksi = null,
+                aksiGagal = false
+            )
+        }
+        muatSlot(resetHalaman = true)
+    }
+
+    fun updateQueryJam(nilai: String) {
+        _uiState.update { it.copy(queryJam = nilai) }
+    }
+
+    fun cariSlot() {
+        muatSlot(resetHalaman = true)
+    }
+
+    fun bersihkanPencarian() {
+        _uiState.update { it.copy(queryJam = "") }
+        muatSlot(resetHalaman = true)
+    }
+
+    fun pilihFilterTanggal(tanggal: String?) {
+        if (_uiState.value.filterTanggal == tanggal) return
+        _uiState.update { it.copy(filterTanggal = tanggal) }
+        muatSlot(resetHalaman = true)
+    }
+
+    fun pilihFilterStatus(status: String?) {
+        if (_uiState.value.filterStatus == status) return
+        _uiState.update { it.copy(filterStatus = status) }
+        muatSlot(resetHalaman = true)
+    }
+
+    fun tampilkanPesanSukses(pesan: String) {
+        _uiState.update { it.copy(pesanAksi = pesan, aksiGagal = false) }
+    }
+
+    fun bersihkanPesanAksi() {
+        _uiState.update { it.copy(pesanAksi = null, aksiGagal = false) }
+    }
+
+    fun muatSlot(resetHalaman: Boolean = true) {
+        val state = _uiState.value
+        val lapanganId = state.lapanganTerpilih?.id ?: return
+        val targetHalaman = if (resetHalaman) 1 else state.halamanSaatIni + 1
+
+        if (resetHalaman && state.sedangMemuatSlot) return
+        if (!resetHalaman && (state.sedangMuatLanjutan || state.halamanSaatIni >= state.totalHalaman)) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                if (resetHalaman) {
+                    it.copy(sedangMemuatSlot = true, pesanErrorSlot = null)
+                } else {
+                    it.copy(sedangMuatLanjutan = true, pesanAksi = null)
+                }
+            }
+
+            try {
+                val response = repositoriSlot.ambilSlotByLapangan(
+                    lapanganId = lapanganId,
+                    tanggal = _uiState.value.filterTanggal,
+                    status = _uiState.value.filterStatus,
+                    query = _uiState.value.queryJam,
+                    page = targetHalaman,
+                    limit = 20
+                )
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    val dataBaru = body.data.orEmpty()
+                    val meta = body.meta
+                    _uiState.update { saatIni ->
+                        saatIni.copy(
+                            daftarSlot = if (resetHalaman) dataBaru else saatIni.daftarSlot + dataBaru,
+                            halamanSaatIni = meta?.page ?: targetHalaman,
+                            totalHalaman = meta?.totalPages ?: 1,
+                            totalData = meta?.totalData ?: dataBaru.size,
+                            sedangMemuatSlot = false,
+                            sedangMuatLanjutan = false,
+                            pesanErrorSlot = null
+                        )
+                    }
+                } else {
+                    val pesan = parseErrorResponse(response).pesan
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuatSlot = false,
+                            sedangMuatLanjutan = false,
+                            pesanErrorSlot = if (resetHalaman) pesan else null,
+                            pesanAksi = if (!resetHalaman) pesan else it.pesanAksi,
+                            aksiGagal = !resetHalaman
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                val pesan = pesanDariException(e)
+                _uiState.update {
+                    it.copy(
+                        sedangMemuatSlot = false,
+                        sedangMuatLanjutan = false,
+                        pesanErrorSlot = if (resetHalaman) pesan else null,
+                        pesanAksi = if (!resetHalaman) pesan else it.pesanAksi,
+                        aksiGagal = !resetHalaman
+                    )
+                }
+            }
+        }
+    }
+
+    fun hapusSlot(slotId: Int) {
+        if (_uiState.value.sedangMenghapus) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenghapus = true, pesanAksi = null, aksiGagal = false) }
+            try {
+                val response = repositoriSlot.hapusSlot(slotId)
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank { "Slot jadwal berhasil dihapus" }
+                        ?: "Slot jadwal berhasil dihapus"
+                    _uiState.update {
+                        it.copy(
+                            sedangMenghapus = false,
+                            pesanAksi = pesan,
+                            aksiGagal = false
+                        )
+                    }
+                    muatSlot(resetHalaman = true)
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            sedangMenghapus = false,
+                            pesanAksi = parseErrorResponse(response).pesan,
+                            aksiGagal = true
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMenghapus = false,
+                        pesanAksi = pesanDariException(e),
+                        aksiGagal = true
+                    )
+                }
+            }
+        }
+    }
 }
