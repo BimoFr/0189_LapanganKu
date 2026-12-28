@@ -384,3 +384,60 @@ fun HalamanAdminSlot(
         )
     }
 }
+
+@Composable
+private fun PemilihLapanganSlot(
+    lapangan: DataLapangan,
+    onClick: () -> Unit
+) {
+    val ikon = if (lapangan.jenis.equals("badminton", ignoreCase = true)) {
+        Icons.Rounded.SportsTennis
+    } else {
+        Icons.Rounded.SportsSoccer
+    }
+
+    Surface(
+        onClick = onClick,
+        shape = MaterialTheme.shapes.medium,
+        color = EmeraldTint,
+        border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.35f)),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = ikon,
+                contentDescription = null,
+                tint = EmeraldPrimary,
+                modifier = Modifier.size(22.dp)
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Lapangan Dipilih",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = OnEmeraldContainer.copy(alpha = 0.75f)
+                )
+                Text(
+                    text = lapangan.nama,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = OnEmeraldContainer,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+            LencanaStatus(status = lapangan.status)
+            Spacer(modifier = Modifier.width(6.dp))
+            Icon(
+                imageVector = Icons.Rounded.KeyboardArrowDown,
+                contentDescription = "Ganti lapangan",
+                tint = OnEmeraldContainer
+            )
+        }
+    }
+}
