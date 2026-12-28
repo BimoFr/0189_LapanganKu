@@ -442,7 +442,7 @@ fun KartuSlotPelanggan(
                         modifier = Modifier.size(16.dp)
                     )
                     Text(
-                        text = "${formatJam(slot.jamMulai)} –${formatJam(slot.jamSelesai)} WIB",
+                        text = "${formatJam(slot.jamMulai)} – ${formatJam(slot.jamSelesai)} WIB",
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                         color = if (aktifDipilih) SlateInk else SlateMuted
@@ -589,7 +589,7 @@ fun KartuSlotAdmin(
                         modifier = Modifier.size(18.dp)
                     )
                     Text(
-                        text = "${formatJam(slot.jamMulai)} –${formatJam(slot.jamSelesai)} WIB",
+                        text = "${formatJam(slot.jamMulai)} – ${formatJam(slot.jamSelesai)} WIB",
                         style = MaterialTheme.typography.titleMedium,
                         color = SlateInk
                     )
