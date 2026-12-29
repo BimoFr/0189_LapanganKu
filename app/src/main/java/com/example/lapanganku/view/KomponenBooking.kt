@@ -84,3 +84,42 @@ private val opsiFilterStatusBooking = listOf(
     "selesai" to "Selesai",
     "dibatalkan" to "Dibatalkan"
 )
+
+@Composable
+fun BarFilterStatusBooking(
+    statusTerpilih: String?,
+    onPilihStatus: (String?) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+    ) {
+        items(opsiFilterStatusBooking) { (nilai, label) ->
+            val aktif = statusTerpilih == nilai
+            FilterChip(
+                selected = aktif,
+                onClick = { onPilihStatus(nilai) },
+                label = {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium
+                    )
+                },
+                shape = RoundedCornerShape(50),
+                border = FilterChipDefaults.filterChipBorder(
+                    enabled = true,
+                    selected = aktif,
+                    borderColor = BorderHairline,
+                    selectedBorderColor = EmeraldPrimary
+                ),
+                colors = FilterChipDefaults.filterChipColors(
+                    containerColor = SurfaceWhite,
+                    labelColor = SlateSecondary,
+                    selectedContainerColor = EmeraldPrimary,
+                    selectedLabelColor = Color.White
+                )
+            )
+        }
+    }
+}
