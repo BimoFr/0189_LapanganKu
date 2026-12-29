@@ -1,0 +1,23 @@
+package com.example.lapanganku.viewmodel
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import com.example.lapanganku.modeldata.DataBooking
+import com.example.lapanganku.modeldata.DataLapangan
+import com.example.lapanganku.modeldata.DataSlot
+import com.example.lapanganku.repositori.RepositoriBooking
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+
+data class UIStateBuatBooking(
+    val lapangan: DataLapangan? = null,
+    val slot: DataSlot? = null,
+    val catatan: String = "",
+    val errorCatatan: String? = null,
+    val sedangMemproses: Boolean = false,
+    val pesanError: String? = null,
+    val konflikSlot: Boolean = false
+)
