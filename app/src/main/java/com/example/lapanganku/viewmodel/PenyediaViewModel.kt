@@ -29,5 +29,7 @@ object PenyediaViewModel {
             )
         }
         initializer { FormSlotViewModel(aplikasiLapanganKu().container.repositoriSlot) }
+        initializer { BuatBookingViewModel(aplikasiLapanganKu().container.repositoriBooking) }
+        initializer { DaftarBookingViewModel(aplikasiLapanganKu().container.repositoriBooking) }
     }
 }
