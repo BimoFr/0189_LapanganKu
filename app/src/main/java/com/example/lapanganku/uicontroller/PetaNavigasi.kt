@@ -66,13 +66,13 @@ import com.example.lapanganku.uicontroller.route.DestinasiRegister
 import com.example.lapanganku.uicontroller.route.DestinasiTambahLapangan
 import com.example.lapanganku.view.HalamanAdminBooking
 import com.example.lapanganku.view.HalamanAdminLapangan
+import com.example.lapanganku.view.HalamanAdminPembayaran
 import com.example.lapanganku.view.HalamanAdminSlot
 import com.example.lapanganku.view.HalamanBerandaPelanggan
 import com.example.lapanganku.view.HalamanBookingPelanggan
 import com.example.lapanganku.view.HalamanDetailLapangan
 import com.example.lapanganku.view.HalamanFormLapangan
 import com.example.lapanganku.view.HalamanLogin
-import com.example.lapanganku.view.HalamanPlaceholderTab
 import com.example.lapanganku.view.HalamanProfil
 import com.example.lapanganku.view.HalamanRegister
 import com.example.lapanganku.view.HalamanSplash
@@ -379,11 +379,7 @@ private fun NavigasiAdmin(
                 HalamanAdminBooking()
             }
             composable(DestinasiAdminPembayaran.route) {
-                HalamanPlaceholderTab(
-                    judul = stringResource(R.string.judul_admin_pembayaran),
-                    deskripsi = "Verifikasi bukti transfer dan konfirmasi pembayaran tunai akan terhubung ke backend pada Modul Pembayaran (REQ-22–REQ-26).",
-                    ikon = Icons.Rounded.Payments
-                )
+                HalamanAdminPembayaran()
             }
             composable(DestinasiAdminProfil.route) {
                 HalamanProfil(
