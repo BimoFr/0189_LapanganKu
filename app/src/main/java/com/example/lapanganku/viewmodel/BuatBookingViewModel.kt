@@ -85,4 +85,47 @@ class BuatBookingViewModel(
         }
         return errCatatan == null && errWaktu == null
     }
+
+    fun buatBooking(onBerhasil: (booking: DataBooking, pesan: String) -> Unit) {
+        if (!validasi() || _uiState.value.sedangMemproses) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMemproses = true, pesanError = null, konflikSlot = false)
+            }
+            try {
+                val state = _uiState.value
+                val slotId = state.slot!!.id
+                val response = repositoriBooking.buatBooking(
+                    slotId = slotId,
+                    catatan = state.catatan
+                )
+
+                val data = response.body()?.data
+                if (response.isSuccessful && data != null) {
+                    val pesan = response.body()?.message?.ifBlank { "Booking berhasil dibuat" }
+                        ?: "Booking berhasil dibuat"
+                    _uiState.update { it.copy(sedangMemproses = false) }
+                    onBerhasil(data, pesan)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMemproses = false,
+                            errorCatatan = infoError.errorField["catatan"],
+                            pesanError = infoError.pesan,
+                            konflikSlot = infoError.kodeHttp == 409
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMemproses = false,
+                        pesanError = pesanDariException(e)
+                    )
+                }
+            }
+        }
+    }
 }
