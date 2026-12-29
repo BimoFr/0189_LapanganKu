@@ -595,3 +595,100 @@ fun KartuBookingAdmin(
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SheetKonfirmasiBooking(
+    viewModel: BuatBookingViewModel,
+    onTutup: () -> Unit,
+    onBerhasil: (booking: DataBooking, pesan: String) -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val lapangan = uiState.lapangan
+    val slot = uiState.slot
+
+    ModalBottomSheet(
+        onDismissRequest = { if (!uiState.sedangMemproses) onTutup() },
+        sheetState = sheetState,
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.extraLarge
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = SpasiLapangan.xl,
+                    end = SpasiLapangan.xl,
+                    bottom = SpasiLapangan.xl
+                ),
+            verticalArrangement = Arrangement.spacedBy(SpasiLapangan.md)
+        ) {
+            Text(
+                text = "Konfirmasi Pemesanan",
+                style = MaterialTheme.typography.titleLarge,
+                color = SlateInk
+            )
+
+            HorizontalDivider(color = BorderHairline)
+
+            if (lapangan != null && slot != null) {
+                Surface(
+                    color = EmeraldTint,
+                    shape = MaterialTheme.shapes.medium,
+                    border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.3f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(SpasiLapangan.md),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Text(
+                            text = lapangan.nama,
+                            style = MaterialTheme.typography.titleMedium,
+                            color = OnEmeraldContainer
+                        )
+                        Text(
+                            text = "${formatTanggal(slot.tanggal)} · ${formatJam(slot.jamMulai)} – ${formatJam(slot.jamSelesai)} WIB",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = OnEmeraldContainer.copy(alpha = 0.85f)
+                        )
+                        Spacer(modifier = Modifier.height(4.dp))
+                        Text(
+                            text = "Total: ${formatRupiah(slot.harga)}",
+                            style = MaterialTheme.typography.titleMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = EmeraldPrimary
+                        )
+                    }
+                }
+            }
+
+            InputTeksLapangan(
+                nilai = uiState.catatan,
+                onNilaiChange = viewModel::updateCatatan,
+                label = "Catatan Pemesanan (opsional)",
+                placeholder = "Contoh: Bawa rompi cadangan / tim 10 orang",
+                pesanError = uiState.errorCatatan,
+                teksBantuan = "${uiState.catatan.trim().length}/255 karakter",
+                enabled = !uiState.sedangMemproses,
+                singleLine = false,
+                modifier = Modifier.heightIn(min = 96.dp)
+            )
+
+            uiState.pesanError?.let { pesan ->
+                BannerPesan(pesan = pesan, jenis = JenisBanner.ERROR)
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+
+            TombolUtama(
+                teks = "Konfirmasi Booking",
+                onClick = { viewModel.buatBooking(onBerhasil) },
+                sedangMemuat = uiState.sedangMemproses
+            )
+        }
+    }
+}
