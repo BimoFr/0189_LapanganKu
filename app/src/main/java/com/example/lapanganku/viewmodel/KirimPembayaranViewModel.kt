@@ -64,4 +64,83 @@ class KirimPembayaranViewModel(
     fun bersihkan() {
         _uiState.value = UIStateKirimPembayaran()
     }
+
+    fun kirim(
+        context: Context,
+        onBerhasil: (pesan: String) -> Unit
+    ) {
+        val state = _uiState.value
+        val booking = state.booking ?: return
+        if (state.sedangMengirim) return
+
+        if (state.metode == "transfer" && state.uriBukti == null) {
+            _uiState.update {
+                it.copy(errorBukti = "Bukti transfer (JPG/PNG maks. 2 MB) wajib diunggah")
+            }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMengirim = true, errorBukti = null, pesanError = null) }
+            var fileSementara: File? = null
+
+            try {
+                val buktiPart = if (state.metode == "transfer" && state.uriBukti != null) {
+                    val hasil = withContext(Dispatchers.IO) {
+                        MediaHelper.siapkanPartGambar(
+                            context = context.applicationContext,
+                            uri = state.uriBukti,
+                            namaField = "bukti_transfer"
+                        )
+                    }
+                    when (hasil) {
+                        is HasilSiapkanGambar.Berhasil -> {
+                            fileSementara = hasil.fileSementara
+                            hasil.part
+                        }
+                        is HasilSiapkanGambar.Gagal -> {
+                            _uiState.update {
+                                it.copy(sedangMengirim = false, errorBukti = hasil.pesan)
+                            }
+                            return@launch
+                        }
+                    }
+                } else {
+                    null
+                }
+
+                val response = repositoriPembayaran.kirimPembayaran(
+                    bookingId = booking.id,
+                    metode = state.metode,
+                    buktiPart = buktiPart
+                )
+
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank {
+                        "Pembayaran berhasil dikirim dan menunggu verifikasi admin"
+                    } ?: "Pembayaran berhasil dikirim dan menunggu verifikasi admin"
+                    _uiState.update { it.copy(sedangMengirim = false) }
+                    onBerhasil(pesan)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMengirim = false,
+                            errorBukti = infoError.errorField["bukti_transfer"],
+                            pesanError = infoError.pesan
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMengirim = false,
+                        pesanError = pesanDariException(e)
+                    )
+                }
+            } finally {
+                fileSementara?.delete()
+            }
+        }
+    }
 }
