@@ -64,9 +64,11 @@ import com.example.lapanganku.uicontroller.route.DestinasiLogin
 import com.example.lapanganku.uicontroller.route.DestinasiProfilPelanggan
 import com.example.lapanganku.uicontroller.route.DestinasiRegister
 import com.example.lapanganku.uicontroller.route.DestinasiTambahLapangan
+import com.example.lapanganku.view.HalamanAdminBooking
 import com.example.lapanganku.view.HalamanAdminLapangan
 import com.example.lapanganku.view.HalamanAdminSlot
 import com.example.lapanganku.view.HalamanBerandaPelanggan
+import com.example.lapanganku.view.HalamanBookingPelanggan
 import com.example.lapanganku.view.HalamanDetailLapangan
 import com.example.lapanganku.view.HalamanFormLapangan
 import com.example.lapanganku.view.HalamanLogin
@@ -214,15 +216,19 @@ private fun NavigasiPelanggan(
                 HalamanDetailLapangan(
                     lapanganId = lapanganId,
                     adalahAdmin = false,
-                    onKembali = { navController.popBackStack() }
+                    onKembali = { navController.popBackStack() },
+                    onBookingBerhasil = {
+                        navController.navigate(DestinasiBookingPelanggan.route) {
+                            popUpTo(navController.graph.findStartDestination().id) {
+                                saveState = true
+                            }
+                            launchSingleTop = true
+                        }
+                    }
                 )
             }
             composable(DestinasiBookingPelanggan.route) {
-                HalamanPlaceholderTab(
-                    judul = stringResource(R.string.tab_booking),
-                    deskripsi = "Riwayat pemesanan, status pembayaran, dan aksi pembatalan akan terhubung ke backend pada tahap Modul Booking (REQ-17–REQ-21).",
-                    ikon = Icons.Rounded.CalendarMonth
-                )
+                HalamanBookingPelanggan()
             }
             composable(DestinasiProfilPelanggan.route) {
                 HalamanProfil(
@@ -370,11 +376,7 @@ private fun NavigasiAdmin(
                 HalamanAdminSlot()
             }
             composable(DestinasiAdminBooking.route) {
-                HalamanPlaceholderTab(
-                    judul = stringResource(R.string.judul_admin_booking),
-                    deskripsi = "Daftar seluruh booking pelanggan dan pembaruan status akan terhubung ke backend pada Modul Booking (REQ-17–REQ-21).",
-                    ikon = Icons.Rounded.CalendarMonth
-                )
+                HalamanAdminBooking()
             }
             composable(DestinasiAdminPembayaran.route) {
                 HalamanPlaceholderTab(
