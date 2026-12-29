@@ -28,3 +28,46 @@ data class UIStateDaftarBooking(
     val pesanAksi: String? = null,
     val aksiGagal: Boolean = false
 )
+
+class DaftarBookingViewModel(
+    private val repositoriBooking: RepositoriBooking
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(UIStateDaftarBooking())
+    val uiState: StateFlow<UIStateDaftarBooking> = _uiState.asStateFlow()
+
+    init {
+        muatBooking(resetHalaman = true)
+    }
+
+    fun updateQuery(queryBaru: String) {
+        _uiState.update { it.copy(query = queryBaru) }
+    }
+
+    fun cariBooking() {
+        muatBooking(resetHalaman = true)
+    }
+
+    fun bersihkanPencarian() {
+        _uiState.update { it.copy(query = "") }
+        muatBooking(resetHalaman = true)
+    }
+
+    fun pilihFilterStatus(status: String?) {
+        if (_uiState.value.filterStatus == status) return
+        _uiState.update { it.copy(filterStatus = status) }
+        muatBooking(resetHalaman = true)
+    }
+
+    fun tampilkanPesanSukses(pesan: String) {
+        _uiState.update { it.copy(pesanAksi = pesan, aksiGagal = false) }
+    }
+
+    fun bersihkanPesanAksi() {
+        _uiState.update { it.copy(pesanAksi = null, aksiGagal = false) }
+    }
+
+    fun bersihkanErrorCatatan() {
+        _uiState.update { it.copy(errorCatatanDialog = null) }
+    }
+}
