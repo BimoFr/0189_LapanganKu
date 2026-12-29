@@ -3,6 +3,7 @@ package com.example.lapanganku.repositori
 import android.app.Application
 import android.content.Context
 import com.example.lapanganku.apiservice.ServiceApiAuth
+import com.example.lapanganku.apiservice.ServiceApiBooking
 import com.example.lapanganku.apiservice.ServiceApiLapangan
 import com.example.lapanganku.apiservice.ServiceApiSlot
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
@@ -32,6 +33,7 @@ interface ContainerApp {
     val repositoriAuth: RepositoriAuth
     val repositoriLapangan: RepositoriLapangan
     val repositoriSlot: RepositoriSlot
+    val repositoriBooking: RepositoriBooking
     val retrofitTerproteksi: Retrofit
 }
 
@@ -92,6 +94,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofitTerproteksi.create(ServiceApiSlot::class.java)
     }
 
+    private val serviceApiBooking: ServiceApiBooking by lazy {
+        retrofitTerproteksi.create(ServiceApiBooking::class.java)
+    }
+
     override val repositoriAuth: RepositoriAuth by lazy {
         JaringanRepositoriAuth(serviceApiAuth, tokenManager)
     }
@@ -102,6 +108,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoriSlot: RepositoriSlot by lazy {
         JaringanRepositoriSlot(serviceApiSlot)
+    }
+
+    override val repositoriBooking: RepositoriBooking by lazy {
+        JaringanRepositoriBooking(serviceApiBooking)
     }
 }
 
