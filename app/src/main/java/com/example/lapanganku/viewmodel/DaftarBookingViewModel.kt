@@ -245,4 +245,48 @@ class DaftarBookingViewModel(
             }
         }
     }
+
+    fun ubahStatusBookingAdmin(bookingId: Int, statusBaru: String) {
+        val target = statusBaru.trim().lowercase()
+        if (target !in STATUS_TARGET_ADMIN || _uiState.value.sedangMemprosesAksi) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMemprosesAksi = true, pesanAksi = null, aksiGagal = false)
+            }
+            try {
+                val response = repositoriBooking.ubahStatusBooking(bookingId, target)
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank {
+                        "Status booking berhasil diperbarui"
+                    } ?: "Status booking berhasil diperbarui"
+                    _uiState.update {
+                        it.copy(
+                            sedangMemprosesAksi = false,
+                            pesanAksi = pesan,
+                            aksiGagal = false
+                        )
+                    }
+                    muatBooking(resetHalaman = true)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMemprosesAksi = false,
+                            pesanAksi = infoError.pesan,
+                            aksiGagal = true
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMemprosesAksi = false,
+                        pesanAksi = pesanDariException(e),
+                        aksiGagal = true
+                    )
+                }
+            }
+        }
+    }
 }
