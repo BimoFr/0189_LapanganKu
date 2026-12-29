@@ -1,5 +1,6 @@
 package com.example.lapanganku.view
 
+import android.widget.Toast
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -41,14 +42,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lapanganku.R
-import com.example.lapanganku.modeldata.DataLapangan
-import com.example.lapanganku.modeldata.DataSlot
 import com.example.lapanganku.repositori.KonfigurasiApi
 import com.example.lapanganku.ui.theme.BackgroundOffWhite
 import com.example.lapanganku.ui.theme.BorderHairline
@@ -59,6 +59,7 @@ import com.example.lapanganku.ui.theme.SlateSecondary
 import com.example.lapanganku.ui.theme.SpasiLapangan
 import com.example.lapanganku.ui.theme.SurfaceSubtle
 import com.example.lapanganku.ui.theme.SurfaceWhite
+import com.example.lapanganku.viewmodel.BuatBookingViewModel
 import com.example.lapanganku.viewmodel.DetailLapanganViewModel
 import com.example.lapanganku.viewmodel.PenyediaViewModel
 import com.example.lapanganku.viewmodel.formatJam
@@ -72,15 +73,26 @@ fun HalamanDetailLapangan(
     adalahAdmin: Boolean,
     onKembali: () -> Unit,
     onUbahLapangan: ((Int) -> Unit)? = null,
-    onPesanSlot: ((DataLapangan, DataSlot) -> Unit)? = null,
+    onBookingBerhasil: () -> Unit = {},
     modifier: Modifier = Modifier,
-    viewModel: DetailLapanganViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: DetailLapanganViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    buatBookingViewModel: BuatBookingViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val bookingState by buatBookingViewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+
     var tampilkanKalender by rememberSaveable { mutableStateOf(false) }
+    var tampilkanSheetBooking by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(lapanganId) {
         viewModel.muatDetail(lapanganId)
+    }
+
+    LaunchedEffect(bookingState.konflikSlot) {
+        if (bookingState.konflikSlot) {
+            viewModel.muatSlot()
+        }
     }
 
     Scaffold(
@@ -159,18 +171,14 @@ fun HalamanDetailLapangan(
                                     )
                                 }
 
-                                if (onPesanSlot != null) {
-                                    TombolUtama(
-                                        teks = "Pesan Slot Ini",
-                                        onClick = { onPesanSlot(data, slotDipilih) },
-                                        ikon = Icons.Rounded.CalendarMonth
-                                    )
-                                } else {
-                                    BannerPesan(
-                                        pesan = "Slot sudah dipilih. Tombol konfirmasi pemesanan akan aktif pada tahap Modul Booking (REQ-17).",
-                                        jenis = JenisBanner.INFO
-                                    )
-                                }
+                                TombolUtama(
+                                    teks = "Pesan Slot Ini",
+                                    onClick = {
+                                        buatBookingViewModel.siapkan(data, slotDipilih)
+                                        tampilkanSheetBooking = true
+                                    },
+                                    ikon = Icons.Rounded.CalendarMonth
+                                )
                             }
                         }
                     }
@@ -500,6 +508,27 @@ fun HalamanDetailLapangan(
                 viewModel.pilihTanggalFilter(tanggalBaru)
             },
             onBatal = { tampilkanKalender = false }
+        )
+    }
+
+    if (tampilkanSheetBooking) {
+        SheetKonfirmasiBooking(
+            viewModel = buatBookingViewModel,
+            onTutup = {
+                tampilkanSheetBooking = false
+                buatBookingViewModel.bersihkan()
+            },
+            onBerhasil = { booking, pesan ->
+                tampilkanSheetBooking = false
+                buatBookingViewModel.bersihkan()
+                Toast.makeText(
+                    context,
+                    "$pesan (${booking.kodeBooking})",
+                    Toast.LENGTH_SHORT
+                ).show()
+                viewModel.muatSlot()
+                onBookingBerhasil()
+            }
         )
     }
 }
