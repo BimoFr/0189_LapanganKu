@@ -53,4 +53,36 @@ class BuatBookingViewModel(
     fun bersihkan() {
         _uiState.value = UIStateBuatBooking()
     }
+
+    private fun validasi(): Boolean {
+        val state = _uiState.value
+        val slot = state.slot
+        if (slot == null || slot.id <= 0) {
+            _uiState.update { it.copy(pesanError = "Slot jadwal belum dipilih") }
+            return false
+        }
+
+        val errCatatan = if (state.catatan.trim().length > 255) {
+            "Catatan maksimal 255 karakter"
+        } else {
+            null
+        }
+
+        val errWaktu = when {
+            apakahSlotSudahLewatWib(slot.tanggal, slot.jamMulai) ->
+                "Slot jadwal sudah melewati waktu berlaku"
+            slot.tanggal > tanggalMaksSlotWib() ->
+                "Slot jadwal melebihi batas pemesanan maksimal $MAKS_HARI_SLOT hari ke depan"
+            else -> null
+        }
+
+        _uiState.update {
+            it.copy(
+                errorCatatan = errCatatan,
+                pesanError = errWaktu,
+                konflikSlot = errWaktu != null
+            )
+        }
+        return errCatatan == null && errWaktu == null
+    }
 }
