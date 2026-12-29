@@ -36,4 +36,31 @@ class DaftarPembayaranViewModel(
     init {
         muatPembayaran(resetHalaman = true)
     }
+
+    fun updateQuery(queryBaru: String) {
+        _uiState.update { it.copy(query = queryBaru) }
+    }
+
+    fun cariPembayaran() {
+        muatPembayaran(resetHalaman = true)
+    }
+
+    fun bersihkanPencarian() {
+        _uiState.update { it.copy(query = "") }
+        muatPembayaran(resetHalaman = true)
+    }
+
+    fun pilihFilterStatus(status: String?) {
+        if (_uiState.value.filterStatus == status) return
+        _uiState.update { it.copy(filterStatus = status) }
+        muatPembayaran(resetHalaman = true)
+    }
+
+    fun bersihkanPesanAksi() {
+        _uiState.update { it.copy(pesanAksi = null, aksiGagal = false) }
+    }
+
+    fun bersihkanErrorAlasan() {
+        _uiState.update { it.copy(errorAlasanTolak = null) }
+    }
 }
