@@ -135,4 +135,74 @@ class DaftarBookingViewModel(
             }
         }
     }
+
+    fun ubahCatatan(
+        bookingId: Int,
+        catatanBaru: String,
+        onBerhasil: (pesan: String) -> Unit
+    ) {
+        if (_uiState.value.sedangMenyimpanCatatan) return
+        val catatanBersih = catatanBaru.trim()
+        if (catatanBersih.length > 255) {
+            _uiState.update { it.copy(errorCatatanDialog = "Catatan maksimal 255 karakter") }
+            return
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    sedangMenyimpanCatatan = true,
+                    errorCatatanDialog = null,
+                    pesanAksi = null,
+                    aksiGagal = false
+                )
+            }
+            try {
+                val response = repositoriBooking.ubahCatatanBooking(bookingId, catatanBersih)
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank {
+                        "Catatan booking berhasil diperbarui"
+                    } ?: "Catatan booking berhasil diperbarui"
+                    _uiState.update {
+                        it.copy(
+                            sedangMenyimpanCatatan = false,
+                            pesanAksi = pesan,
+                            aksiGagal = false
+                        )
+                    }
+                    muatBooking(resetHalaman = true)
+                    onBerhasil(pesan)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMenyimpanCatatan = false,
+                            errorCatatanDialog = infoError.errorField["catatan"] ?: infoError.pesan
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMenyimpanCatatan = false,
+                        errorCatatanDialog = pesanDariException(e)
+                    )
+                }
+            }
+        }
+    }
+
+    fun batalkanBookingPelanggan(bookingId: Int) {
+        jalankanDeleteBooking(
+            bookingId = bookingId,
+            pesanDefault = "Booking berhasil dibatalkan dan slot kembali tersedia"
+        )
+    }
+
+    fun hapusBookingAdmin(bookingId: Int) {
+        jalankanDeleteBooking(
+            bookingId = bookingId,
+            pesanDefault = "Data booking berhasil dihapus"
+        )
+    }
 }
