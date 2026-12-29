@@ -362,3 +362,236 @@ fun KartuBookingPelanggan(
         }
     }
 }
+
+@Composable
+fun KartuBookingAdmin(
+    booking: DataBooking,
+    onUbahStatus: (String) -> Unit,
+    onHapus: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val statusLower = booking.status.lowercase()
+    val lapangan = booking.slot?.lapangan
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, BorderHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpasiLapangan.lg)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = booking.kodeBooking,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldPrimary
+                )
+                LencanaStatus(status = booking.status)
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            // Info Pelanggan
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Person,
+                    contentDescription = null,
+                    tint = SlateMuted,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = buildString {
+                        append(booking.user?.nama?.ifBlank { "Pelanggan #${booking.userId}" } ?: "Pelanggan #${booking.userId}")
+                        if (!booking.user?.noHp.isNullOrBlank()) {
+                            append(" · ")
+                            append(booking.user?.noHp)
+                        }
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SlateInk,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = lapangan?.nama ?: "Lapangan #${booking.slot?.lapanganId ?: "-"}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SlateSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "${formatTanggal(booking.slot?.tanggal)} · ${formatJam(booking.slot?.jamMulai)}–${formatJam(booking.slot?.jamSelesai)}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = SlateSecondary
+                )
+                Text(
+                    text = formatRupiah(booking.totalHarga),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldPrimary
+                )
+            }
+
+            if (!booking.catatan.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+                Text(
+                    text = "Catatan: ${booking.catatan}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SlateMuted
+                )
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+            HorizontalDivider(color = BorderHairline)
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            when (statusLower) {
+                "menunggu_pembayaran", "menunggu_verifikasi" -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                    ) {
+                        OutlinedButton(
+                            onClick = { onUbahStatus("dikonfirmasi") },
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, EmeraldPrimary),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CheckCircle,
+                                contentDescription = null,
+                                tint = EmeraldPrimary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Konfirmasi",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = EmeraldPrimary
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = { onUbahStatus("dibatalkan") },
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Cancel,
+                                contentDescription = null,
+                                tint = ErrorMutedRed,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Batalkan",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ErrorMutedRed
+                            )
+                        }
+                    }
+                }
+
+                "dikonfirmasi" -> {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                    ) {
+                        OutlinedButton(
+                            onClick = { onUbahStatus("selesai") },
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, EmeraldPrimary),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.DoneAll,
+                                contentDescription = null,
+                                tint = EmeraldPrimary,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Selesaikan",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = EmeraldPrimary
+                            )
+                        }
+
+                        OutlinedButton(
+                            onClick = { onUbahStatus("dibatalkan") },
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Cancel,
+                                contentDescription = null,
+                                tint = ErrorMutedRed,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Batalkan",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ErrorMutedRed
+                            )
+                        }
+                    }
+                }
+
+                "dibatalkan", "selesai" -> {
+                    OutlinedButton(
+                        onClick = onHapus,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Delete,
+                            contentDescription = null,
+                            tint = ErrorMutedRed,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Hapus Data Booking",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ErrorMutedRed
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
