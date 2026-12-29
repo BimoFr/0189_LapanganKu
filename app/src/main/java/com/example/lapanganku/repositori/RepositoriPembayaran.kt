@@ -69,4 +69,24 @@ class JaringanRepositoriPembayaran(
             limit = limit
         )
     }
+
+    override suspend fun verifikasiPembayaran(
+        pembayaranId: Int,
+        status: String,
+        catatanAdmin: String?
+    ): Response<ResponseApi<DataPembayaran>> {
+        return serviceApiPembayaran.verifikasiPembayaran(
+            pembayaranId = pembayaranId,
+            request = VerifikasiPembayaranRequest(
+                status = status.trim().lowercase(),
+                catatanAdmin = catatanAdmin?.trim()?.takeIf { it.isNotBlank() }
+            )
+        )
+    }
+
+    override suspend fun hapusPembayaran(
+        pembayaranId: Int
+    ): Response<ResponseDasar> {
+        return serviceApiPembayaran.hapusPembayaran(pembayaranId)
+    }
 }
