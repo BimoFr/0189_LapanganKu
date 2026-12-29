@@ -439,3 +439,214 @@ fun SheetKirimPembayaran(
         }
     }
 }
+
+@Composable
+fun KartuPembayaranAdmin(
+    pembayaran: DataPembayaran,
+    onLihatBukti: (String) -> Unit,
+    onTerima: () -> Unit,
+    onTolak: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val booking = pembayaran.booking
+    val urlBukti = KonfigurasiApi.buatUrlGambar(pembayaran.buktiTransfer)
+    val adalahTransfer = pembayaran.metode.equals("transfer", ignoreCase = true)
+    val statusMenunggu = pembayaran.status.equals("menunggu", ignoreCase = true)
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, BorderHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpasiLapangan.lg)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = booking?.kodeBooking ?: "Booking #${pembayaran.bookingId}",
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldPrimary
+                )
+                LencanaStatus(status = pembayaran.status)
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Rounded.Person,
+                    contentDescription = null,
+                    tint = SlateMuted,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = booking?.user?.nama?.ifBlank { "Pelanggan" } ?: "Pelanggan",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = SlateInk,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = booking?.slot?.lapangan?.nama ?: "-",
+                style = MaterialTheme.typography.bodyMedium,
+                color = SlateSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Surface(
+                    color = SurfaceSubtle,
+                    shape = RoundedCornerShape(8.dp)
+                ) {
+                    Text(
+                        text = if (adalahTransfer) "Transfer Bank" else "Tunai",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SlateInk,
+                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp)
+                    )
+                }
+
+                Text(
+                    text = formatRupiah(pembayaran.jumlah),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldPrimary
+                )
+            }
+
+            if (adalahTransfer && urlBukti != null) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                Surface(
+                    color = SurfaceSubtle,
+                    shape = MaterialTheme.shapes.medium,
+                    border = BorderStroke(1.dp, BorderHairline),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(MaterialTheme.shapes.medium)
+                        .clickable { onLihatBukti(urlBukti) }
+                ) {
+                    Row(
+                        modifier = Modifier.padding(10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        AsyncImage(
+                            model = urlBukti,
+                            contentDescription = "Thumbnail bukti transfer",
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .size(52.dp)
+                                .clip(MaterialTheme.shapes.small)
+                        )
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "Bukti Transfer Terlampir",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = SlateInk
+                            )
+                            Text(
+                                text = "Ketuk untuk memperbesar gambar",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = EmeraldPrimary
+                            )
+                        }
+                        Icon(
+                            imageVector = Icons.Rounded.Image,
+                            contentDescription = null,
+                            tint = EmeraldPrimary,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
+            }
+
+            if (!pembayaran.catatanAdmin.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                BannerPesan(
+                    pesan = "Catatan Admin: ${pembayaran.catatanAdmin}",
+                    jenis = if (pembayaran.status.equals("ditolak", ignoreCase = true)) {
+                        JenisBanner.PERINGATAN
+                    } else {
+                        JenisBanner.INFO
+                    }
+                )
+            }
+
+            if (statusMenunggu) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                HorizontalDivider(color = BorderHairline)
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                ) {
+                    OutlinedButton(
+                        onClick = onTerima,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, EmeraldPrimary),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.CheckCircle,
+                            contentDescription = null,
+                            tint = EmeraldPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Terima",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = EmeraldPrimary
+                        )
+                    }
+
+                    OutlinedButton(
+                        onClick = onTolak,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Cancel,
+                            contentDescription = null,
+                            tint = ErrorMutedRed,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Tolak",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ErrorMutedRed
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
