@@ -143,4 +143,31 @@ class KirimPembayaranViewModel(
             }
         }
     }
+
+    fun hapusPembayaranMenunggu(
+        pembayaranId: Int,
+        onSelesai: (berhasil: Boolean, pesan: String) -> Unit
+    ) {
+        if (_uiState.value.sedangMenghapus) return
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenghapus = true) }
+            try {
+                val response = repositoriPembayaran.hapusPembayaran(pembayaranId)
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank {
+                        "Pembayaran berhasil dihapus"
+                    } ?: "Pembayaran berhasil dihapus"
+                    _uiState.update { it.copy(sedangMenghapus = false) }
+                    onSelesai(true, pesan)
+                } else {
+                    val pesan = parseErrorResponse(response).pesan
+                    _uiState.update { it.copy(sedangMenghapus = false) }
+                    onSelesai(false, pesan)
+                }
+            } catch (e: Exception) {
+                _uiState.update { it.copy(sedangMenghapus = false) }
+                onSelesai(false, pesanDariException(e))
+            }
+        }
+    }
 }
