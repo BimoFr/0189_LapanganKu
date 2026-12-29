@@ -130,6 +130,7 @@ fun KartuBookingPelanggan(
     onUbahCatatan: () -> Unit,
     onBatalkan: () -> Unit,
     onBayar: (() -> Unit)? = null,
+    onHapusPembayaran: (() -> Unit)? = null,
     onUlas: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -348,6 +349,18 @@ fun KartuBookingPelanggan(
                     },
                     onClick = onBayar,
                     ikon = Icons.Rounded.Payments
+                )
+            }
+
+            if (statusLower == "menunggu_verifikasi" &&
+                booking.pembayaran?.status.equals("menunggu", ignoreCase = true) &&
+                onHapusPembayaran != null
+            ) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                TombolDestruktif(
+                    teks = "Batalkan Pembayaran",
+                    onClick = onHapusPembayaran,
+                    ikon = Icons.Rounded.Delete
                 )
             }
 
