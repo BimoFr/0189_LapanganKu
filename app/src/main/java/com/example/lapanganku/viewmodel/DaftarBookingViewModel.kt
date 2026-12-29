@@ -205,4 +205,44 @@ class DaftarBookingViewModel(
             pesanDefault = "Data booking berhasil dihapus"
         )
     }
+
+    private fun jalankanDeleteBooking(bookingId: Int, pesanDefault: String) {
+        if (_uiState.value.sedangMemprosesAksi) return
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangMemprosesAksi = true, pesanAksi = null, aksiGagal = false)
+            }
+            try {
+                val response = repositoriBooking.batalkanAtauHapusBooking(bookingId)
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank { pesanDefault } ?: pesanDefault
+                    _uiState.update {
+                        it.copy(
+                            sedangMemprosesAksi = false,
+                            pesanAksi = pesan,
+                            aksiGagal = false
+                        )
+                    }
+                    muatBooking(resetHalaman = true)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMemprosesAksi = false,
+                            pesanAksi = infoError.pesan,
+                            aksiGagal = true
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMemprosesAksi = false,
+                        pesanAksi = pesanDariException(e),
+                        aksiGagal = true
+                    )
+                }
+            }
+        }
+    }
 }
