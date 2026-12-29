@@ -123,3 +123,242 @@ fun BarFilterStatusBooking(
         }
     }
 }
+
+@Composable
+fun KartuBookingPelanggan(
+    booking: DataBooking,
+    onUbahCatatan: () -> Unit,
+    onBatalkan: () -> Unit,
+    onBayar: (() -> Unit)? = null,
+    onUlas: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    val statusLower = booking.status.lowercase()
+    val lapangan = booking.slot?.lapangan
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(1.dp, BorderHairline),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpasiLapangan.lg)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = booking.kodeBooking,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold,
+                    color = EmeraldPrimary
+                )
+                LencanaStatus(status = booking.status)
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Text(
+                text = lapangan?.nama ?: "Lapangan #${booking.slot?.lapanganId ?: "-"}",
+                style = MaterialTheme.typography.titleMedium,
+                color = SlateInk,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+
+            if (!lapangan?.lokasi.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.LocationOn,
+                        contentDescription = null,
+                        tint = SlateMuted,
+                        modifier = Modifier.size(14.dp)
+                    )
+                    Text(
+                        text = lapangan!!.lokasi,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateSecondary,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Surface(
+                color = SurfaceSubtle,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.CalendarToday,
+                                contentDescription = null,
+                                tint = SlateSecondary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = formatTanggal(booking.slot?.tanggal),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SlateInk
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AccessTime,
+                                contentDescription = null,
+                                tint = EmeraldPrimary,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(
+                                text = "${formatJam(booking.slot?.jamMulai)} – ${formatJam(booking.slot?.jamSelesai)} WIB",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SlateSecondary
+                            )
+                        }
+                    }
+
+                    Text(
+                        text = formatRupiah(booking.totalHarga),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = EmeraldPrimary
+                    )
+                }
+            }
+
+            if (!booking.catatan.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                Row(
+                    verticalAlignment = Alignment.Top,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Notes,
+                        contentDescription = null,
+                        tint = SlateMuted,
+                        modifier = Modifier
+                            .padding(top = 2.dp)
+                            .size(15.dp)
+                    )
+                    Text(
+                        text = "Catatan: ${booking.catatan}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateSecondary
+                    )
+                }
+            }
+
+            // Jika pembayaran sebelumnya ditolak admin, tampilkan alasan penolakan
+            if (booking.pembayaran?.status.equals("ditolak", ignoreCase = true) &&
+                !booking.pembayaran?.catatanAdmin.isNullOrBlank()
+            ) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                BannerPesan(
+                    pesan = "Pembayaran ditolak: ${booking.pembayaran?.catatanAdmin}",
+                    jenis = JenisBanner.PERINGATAN
+                )
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+            HorizontalDivider(color = BorderHairline)
+            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+            ) {
+                OutlinedButton(
+                    onClick = onUbahCatatan,
+                    shape = MaterialTheme.shapes.small,
+                    border = BorderStroke(1.dp, BorderHairline),
+                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Edit,
+                        contentDescription = null,
+                        tint = SlateInk,
+                        modifier = Modifier.size(16.dp)
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Catatan",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SlateInk
+                    )
+                }
+
+                if (statusLower == "menunggu_pembayaran") {
+                    OutlinedButton(
+                        onClick = onBatalkan,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Cancel,
+                            contentDescription = null,
+                            tint = ErrorMutedRed,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Batalkan",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = ErrorMutedRed
+                        )
+                    }
+                }
+            }
+
+            if (statusLower == "menunggu_pembayaran" && onBayar != null) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                TombolUtama(
+                    teks = if (booking.pembayaran?.status.equals("ditolak", ignoreCase = true)) {
+                        "Unggah Ulang Pembayaran"
+                    } else {
+                        "Bayar Sekarang"
+                    },
+                    onClick = onBayar,
+                    ikon = Icons.Rounded.Payments
+                )
+            }
+
+            if (statusLower == "selesai" && booking.ulasan == null && onUlas != null) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                TombolUtama(
+                    teks = "Tulis Ulasan",
+                    onClick = onUlas,
+                    ikon = Icons.Rounded.Star
+                )
+            }
+        }
+    }
+}
