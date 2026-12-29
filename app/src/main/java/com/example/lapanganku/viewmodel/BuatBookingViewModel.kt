@@ -21,3 +21,18 @@ data class UIStateBuatBooking(
     val pesanError: String? = null,
     val konflikSlot: Boolean = false
 )
+
+class BuatBookingViewModel(
+    private val repositoriBooking: RepositoriBooking
+) : ViewModel() {
+
+    private val _uiState = MutableStateFlow(UIStateBuatBooking())
+    val uiState: StateFlow<UIStateBuatBooking> = _uiState.asStateFlow()
+
+    fun siapkan(lapangan: DataLapangan, slot: DataSlot) {
+        _uiState.value = UIStateBuatBooking(
+            lapangan = lapangan,
+            slot = slot
+        )
+    }
+}
