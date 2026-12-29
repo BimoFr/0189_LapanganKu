@@ -35,3 +35,38 @@ interface RepositoriPembayaran {
         pembayaranId: Int
     ): Response<ResponseDasar>
 }
+
+class JaringanRepositoriPembayaran(
+    private val serviceApiPembayaran: ServiceApiPembayaran
+) : RepositoriPembayaran {
+
+    private fun String.keTextBody(): RequestBody =
+        this.toRequestBody("text/plain".toMediaType())
+
+    override suspend fun kirimPembayaran(
+        bookingId: Int,
+        metode: String,
+        buktiPart: MultipartBody.Part?
+    ): Response<ResponseApi<DataPembayaran>> {
+        val metodeBersih = metode.trim().lowercase()
+        return serviceApiPembayaran.kirimPembayaran(
+            bookingId = bookingId.toString().keTextBody(),
+            metode = metodeBersih.keTextBody(),
+            buktiTransfer = if (metodeBersih == "transfer") buktiPart else null
+        )
+    }
+
+    override suspend fun ambilDaftarPembayaran(
+        status: String?,
+        query: String?,
+        page: Int,
+        limit: Int
+    ): Response<ResponseApi<List<DataPembayaran>>> {
+        return serviceApiPembayaran.ambilDaftarPembayaran(
+            status = status?.trim()?.lowercase()?.takeIf { it.isNotBlank() },
+            query = query?.trim()?.takeIf { it.isNotBlank() },
+            page = page,
+            limit = limit
+        )
+    }
+}
