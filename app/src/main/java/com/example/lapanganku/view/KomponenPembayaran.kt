@@ -650,3 +650,49 @@ fun KartuPembayaranAdmin(
         }
     }
 }
+
+@Composable
+fun DialogPreviewBuktiTransfer(
+    urlGambar: String,
+    onTutup: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onTutup,
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.large,
+        title = {
+            Text(
+                text = "Bukti Transfer",
+                style = MaterialTheme.typography.titleLarge,
+                color = SlateInk
+            )
+        },
+        text = {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 220.dp, max = 420.dp)
+                    .clip(MaterialTheme.shapes.medium)
+                    .background(SurfaceSubtle),
+                contentAlignment = Alignment.Center
+            ) {
+                AsyncImage(
+                    model = urlGambar,
+                    contentDescription = "Bukti transfer ukuran penuh",
+                    contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onTutup) {
+                Text(
+                    text = "Tutup",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = EmeraldPrimary
+                )
+            }
+        }
+    )
+}
+
