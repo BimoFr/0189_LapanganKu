@@ -696,3 +696,70 @@ fun DialogPreviewBuktiTransfer(
     )
 }
 
+@Composable
+fun DialogTolakPembayaran(
+    kodeBooking: String,
+    sedangMemproses: Boolean,
+    pesanError: String?,
+    onKonfirmasiTolak: (String) -> Unit,
+    onBatal: () -> Unit
+) {
+    var alasan by rememberSaveable(kodeBooking) { mutableStateOf("") }
+
+    AlertDialog(
+        onDismissRequest = { if (!sedangMemproses) onBatal() },
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.large,
+        title = {
+            Column {
+                Text(
+                    text = "Tolak Pembayaran",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SlateInk
+                )
+                Text(
+                    text = kodeBooking,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = ErrorMutedRed
+                )
+            }
+        },
+        text = {
+            InputTeksLapangan(
+                nilai = alasan,
+                onNilaiChange = { alasan = it },
+                label = "Alasan Penolakan (wajib)",
+                placeholder = "Contoh: Nominal transfer tidak sesuai / bukti buram",
+                pesanError = pesanError,
+                teksBantuan = "${alasan.trim().length}/255 karakter",
+                enabled = !sedangMemproses,
+                singleLine = false,
+                modifier = Modifier.heightIn(min = 96.dp)
+            )
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onBatal,
+                enabled = !sedangMemproses
+            ) {
+                Text(
+                    text = "Batal",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SlateSecondary
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onKonfirmasiTolak(alasan) },
+                enabled = !sedangMemproses
+            ) {
+                Text(
+                    text = if (sedangMemproses) "Memproses..." else "Tolak",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = ErrorMutedRed
+                )
+            }
+        }
+    )
+}
