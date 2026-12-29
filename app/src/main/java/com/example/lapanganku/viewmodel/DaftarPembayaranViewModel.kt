@@ -128,4 +128,79 @@ class DaftarPembayaranViewModel(
             }
         }
     }
+
+    fun verifikasi(
+        pembayaranId: Int,
+        status: String,
+        catatanAdmin: String? = null,
+        onBerhasil: (pesan: String) -> Unit = {}
+    ) {
+        if (_uiState.value.sedangVerifikasi) return
+        val statusBersih = status.trim().lowercase()
+        val alasanBersih = catatanAdmin?.trim().orEmpty()
+
+        if (statusBersih == "ditolak") {
+            if (alasanBersih.isBlank()) {
+                _uiState.update { it.copy(errorAlasanTolak = "Alasan penolakan wajib diisi") }
+                return
+            }
+            if (alasanBersih.length > 255) {
+                _uiState.update { it.copy(errorAlasanTolak = "Alasan maksimal 255 karakter") }
+                return
+            }
+        }
+
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(
+                    sedangVerifikasi = true,
+                    errorAlasanTolak = null,
+                    pesanAksi = null,
+                    aksiGagal = false
+                )
+            }
+            try {
+                val response = repositoriPembayaran.verifikasiPembayaran(
+                    pembayaranId = pembayaranId,
+                    status = statusBersih,
+                    catatanAdmin = alasanBersih.ifBlank { null }
+                )
+                if (response.isSuccessful) {
+                    val pesanDefault = if (statusBersih == "terverifikasi") {
+                        "Pembayaran diterima dan booking dikonfirmasi"
+                    } else {
+                        "Pembayaran ditolak"
+                    }
+                    val pesan = response.body()?.message?.ifBlank { pesanDefault } ?: pesanDefault
+                    _uiState.update {
+                        it.copy(
+                            sedangVerifikasi = false,
+                            pesanAksi = pesan,
+                            aksiGagal = false
+                        )
+                    }
+                    muatPembayaran(resetHalaman = true)
+                    onBerhasil(pesan)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangVerifikasi = false,
+                            errorAlasanTolak = infoError.errorField["catatan_admin"],
+                            pesanAksi = infoError.pesan,
+                            aksiGagal = true
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangVerifikasi = false,
+                        pesanAksi = pesanDariException(e),
+                        aksiGagal = true
+                    )
+                }
+            }
+        }
+    }
 }
