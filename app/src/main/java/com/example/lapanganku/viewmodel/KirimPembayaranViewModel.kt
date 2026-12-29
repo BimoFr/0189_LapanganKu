@@ -43,4 +43,25 @@ class KirimPembayaranViewModel(
             metode = metodeAwal
         )
     }
+
+    fun pilihMetode(metodeBaru: String) {
+        val bersih = metodeBaru.trim().lowercase()
+        if (bersih !in listOf("transfer", "tunai")) return
+        _uiState.update {
+            it.copy(
+                metode = bersih,
+                uriBukti = if (bersih == "tunai") null else it.uriBukti,
+                errorBukti = null,
+                pesanError = null
+            )
+        }
+    }
+
+    fun pilihBukti(uri: Uri?) {
+        _uiState.update { it.copy(uriBukti = uri, errorBukti = null, pesanError = null) }
+    }
+
+    fun bersihkan() {
+        _uiState.value = UIStateKirimPembayaran()
+    }
 }
