@@ -35,4 +35,22 @@ class BuatBookingViewModel(
             slot = slot
         )
     }
+
+    fun updateCatatan(nilai: String) {
+        _uiState.update {
+            it.copy(
+                catatan = nilai,
+                errorCatatan = if (nilai.trim().length > 255) {
+                    "Catatan maksimal 255 karakter"
+                } else {
+                    null
+                },
+                pesanError = null
+            )
+        }
+    }
+
+    fun bersihkan() {
+        _uiState.value = UIStateBuatBooking()
+    }
 }
