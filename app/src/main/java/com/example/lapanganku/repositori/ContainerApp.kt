@@ -5,6 +5,7 @@ import android.content.Context
 import com.example.lapanganku.apiservice.ServiceApiAuth
 import com.example.lapanganku.apiservice.ServiceApiBooking
 import com.example.lapanganku.apiservice.ServiceApiLapangan
+import com.example.lapanganku.apiservice.ServiceApiPembayaran
 import com.example.lapanganku.apiservice.ServiceApiSlot
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
@@ -34,6 +35,7 @@ interface ContainerApp {
     val repositoriLapangan: RepositoriLapangan
     val repositoriSlot: RepositoriSlot
     val repositoriBooking: RepositoriBooking
+    val repositoriPembayaran: RepositoriPembayaran
     val retrofitTerproteksi: Retrofit
 }
 
@@ -98,6 +100,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofitTerproteksi.create(ServiceApiBooking::class.java)
     }
 
+    private val serviceApiPembayaran: ServiceApiPembayaran by lazy {
+        retrofitTerproteksi.create(ServiceApiPembayaran::class.java)
+    }
+
     override val repositoriAuth: RepositoriAuth by lazy {
         JaringanRepositoriAuth(serviceApiAuth, tokenManager)
     }
@@ -112,6 +118,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoriBooking: RepositoriBooking by lazy {
         JaringanRepositoriBooking(serviceApiBooking)
+    }
+
+    override val repositoriPembayaran: RepositoriPembayaran by lazy {
+        JaringanRepositoriPembayaran(serviceApiPembayaran)
     }
 }
 
