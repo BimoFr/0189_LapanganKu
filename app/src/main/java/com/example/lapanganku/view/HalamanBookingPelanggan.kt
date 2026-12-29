@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -47,21 +48,24 @@ import com.example.lapanganku.ui.theme.SlateMuted
 import com.example.lapanganku.ui.theme.SpasiLapangan
 import com.example.lapanganku.ui.theme.SurfaceWhite
 import com.example.lapanganku.viewmodel.DaftarBookingViewModel
+import com.example.lapanganku.viewmodel.KirimPembayaranViewModel
 import com.example.lapanganku.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HalamanBookingPelanggan(
-    onBayarBooking: ((DataBooking) -> Unit)? = null,
     onUlasBooking: ((DataBooking) -> Unit)? = null,
     modifier: Modifier = Modifier,
-    viewModel: DaftarBookingViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    viewModel: DaftarBookingViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    kirimPembayaranViewModel: KirimPembayaranViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     var bookingEditCatatan by remember { mutableStateOf<DataBooking?>(null) }
     var bookingUntukBatal by remember { mutableStateOf<DataBooking?>(null) }
+    var bookingHapusPembayaran by remember { mutableStateOf<DataBooking?>(null) }
+    var tampilkanSheetBayar by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -182,7 +186,15 @@ fun HalamanBookingPelanggan(
                                     viewModel.bersihkanPesanAksi()
                                     bookingUntukBatal = booking
                                 },
-                                onBayar = onBayarBooking?.let { aksi -> { aksi(booking) } },
+                                onBayar = {
+                                    viewModel.bersihkanPesanAksi()
+                                    kirimPembayaranViewModel.siapkan(booking)
+                                    tampilkanSheetBayar = true
+                                },
+                                onHapusPembayaran = {
+                                    viewModel.bersihkanPesanAksi()
+                                    bookingHapusPembayaran = booking
+                                },
                                 onUlas = onUlasBooking?.let { aksi -> { aksi(booking) } }
                             )
                         }
@@ -216,6 +228,23 @@ fun HalamanBookingPelanggan(
         }
     }
 
+    if (tampilkanSheetBayar) {
+        SheetKirimPembayaran(
+            viewModel = kirimPembayaranViewModel,
+            onTutup = {
+                tampilkanSheetBayar = false
+                kirimPembayaranViewModel.bersihkan()
+            },
+            onBerhasil = { pesan ->
+                tampilkanSheetBayar = false
+                kirimPembayaranViewModel.bersihkan()
+                Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show()
+                viewModel.tampilkanPesanSukses(pesan)
+                viewModel.muatBooking(resetHalaman = true)
+            }
+        )
+    }
+
     bookingEditCatatan?.let { target ->
         DialogUbahCatatanBooking(
             kodeBooking = target.kodeBooking,
@@ -245,6 +274,30 @@ fun HalamanBookingPelanggan(
                 viewModel.batalkanBookingPelanggan(idTarget)
             },
             onBatal = { bookingUntukBatal = null }
+        )
+    }
+
+    bookingHapusPembayaran?.let { target ->
+        val pembayaranId = target.pembayaran?.id ?: 0
+        DialogKonfirmasi(
+            judul = "Batalkan Pembayaran",
+            pesan = "Hapus bukti pembayaran untuk ${target.kodeBooking}? Status booking akan kembali ke Menunggu Pembayaran agar Anda bisa mengirim ulang.",
+            labelKonfirmasi = "Ya, Hapus",
+            labelBatal = stringResource(R.string.batal),
+            destruktif = true,
+            onKonfirmasi = {
+                bookingHapusPembayaran = null
+                if (pembayaranId > 0) {
+                    kirimPembayaranViewModel.hapusPembayaranMenunggu(pembayaranId) { berhasil, pesan ->
+                        Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show()
+                        if (berhasil) {
+                            viewModel.tampilkanPesanSukses(pesan)
+                            viewModel.muatBooking(resetHalaman = true)
+                        }
+                    }
+                }
+            },
+            onBatal = { bookingHapusPembayaran = null }
         )
     }
 }
