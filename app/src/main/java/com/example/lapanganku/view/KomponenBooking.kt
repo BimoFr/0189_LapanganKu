@@ -692,3 +692,72 @@ fun SheetKonfirmasiBooking(
         }
     }
 }
+
+@Composable
+fun DialogUbahCatatanBooking(
+    kodeBooking: String,
+    catatanAwal: String,
+    sedangMenyimpan: Boolean,
+    pesanError: String?,
+    onSimpan: (String) -> Unit,
+    onBatal: () -> Unit
+) {
+    var catatan by rememberSaveable(kodeBooking) { mutableStateOf(catatanAwal) }
+
+    AlertDialog(
+        onDismissRequest = { if (!sedangMenyimpan) onBatal() },
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.large,
+        title = {
+            Column {
+                Text(
+                    text = "Ubah Catatan Booking",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SlateInk
+                )
+                Text(
+                    text = kodeBooking,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = EmeraldPrimary
+                )
+            }
+        },
+        text = {
+            InputTeksLapangan(
+                nilai = catatan,
+                onNilaiChange = { catatan = it },
+                label = "Catatan",
+                placeholder = "Kosongkan jika tidak ada catatan",
+                pesanError = pesanError,
+                teksBantuan = "${catatan.trim().length}/255 karakter",
+                enabled = !sedangMenyimpan,
+                singleLine = false,
+                modifier = Modifier.heightIn(min = 96.dp)
+            )
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onBatal,
+                enabled = !sedangMenyimpan
+            ) {
+                Text(
+                    text = "Batal",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = SlateSecondary
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = { onSimpan(catatan) },
+                enabled = !sedangMenyimpan
+            ) {
+                Text(
+                    text = if (sedangMenyimpan) "Menyimpan..." else "Simpan",
+                    style = MaterialTheme.typography.labelLarge,
+                    color = EmeraldPrimary
+                )
+            }
+        }
+    )
+}
