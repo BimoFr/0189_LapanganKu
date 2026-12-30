@@ -216,6 +216,7 @@ private fun NavigasiPelanggan(
                 HalamanDetailLapangan(
                     lapanganId = lapanganId,
                     adalahAdmin = false,
+                    userIdSaatIni = sesi.userId,
                     onKembali = { navController.popBackStack() },
                     onBookingBerhasil = {
                         navController.navigate(DestinasiBookingPelanggan.route) {
@@ -335,6 +336,7 @@ private fun NavigasiAdmin(
                 HalamanDetailLapangan(
                     lapanganId = lapanganId,
                     adalahAdmin = true,
+                    userIdSaatIni = sesi.userId,
                     onKembali = { navController.popBackStack() },
                     onUbahLapangan = { id ->
                         navController.navigate(DestinasiEditLapangan.buatRute(id))
