@@ -48,16 +48,17 @@ import com.example.lapanganku.ui.theme.SlateMuted
 import com.example.lapanganku.ui.theme.SpasiLapangan
 import com.example.lapanganku.ui.theme.SurfaceWhite
 import com.example.lapanganku.viewmodel.DaftarBookingViewModel
+import com.example.lapanganku.viewmodel.FormUlasanViewModel
 import com.example.lapanganku.viewmodel.KirimPembayaranViewModel
 import com.example.lapanganku.viewmodel.PenyediaViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HalamanBookingPelanggan(
-    onUlasBooking: ((DataBooking) -> Unit)? = null,
     modifier: Modifier = Modifier,
     viewModel: DaftarBookingViewModel = viewModel(factory = PenyediaViewModel.Factory),
-    kirimPembayaranViewModel: KirimPembayaranViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    kirimPembayaranViewModel: KirimPembayaranViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    formUlasanViewModel: FormUlasanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -66,6 +67,7 @@ fun HalamanBookingPelanggan(
     var bookingUntukBatal by remember { mutableStateOf<DataBooking?>(null) }
     var bookingHapusPembayaran by remember { mutableStateOf<DataBooking?>(null) }
     var tampilkanSheetBayar by rememberSaveable { mutableStateOf(false) }
+    var tampilkanSheetUlasan by rememberSaveable { mutableStateOf(false) }
 
     Scaffold(
         modifier = modifier,
@@ -176,6 +178,7 @@ fun HalamanBookingPelanggan(
                             items = uiState.daftarBooking,
                             key = { it.id }
                         ) { booking ->
+                            val namaLapangan = booking.slot?.lapangan?.nama ?: "Lapangan"
                             KartuBookingPelanggan(
                                 booking = booking,
                                 onUbahCatatan = {
@@ -195,7 +198,28 @@ fun HalamanBookingPelanggan(
                                     viewModel.bersihkanPesanAksi()
                                     bookingHapusPembayaran = booking
                                 },
-                                onUlas = onUlasBooking?.let { aksi -> { aksi(booking) } }
+                                onUlas = {
+                                    viewModel.bersihkanPesanAksi()
+                                    formUlasanViewModel.siapkanTambah(
+                                        bookingId = booking.id,
+                                        kodeBooking = booking.kodeBooking,
+                                        namaLapangan = namaLapangan
+                                    )
+                                    tampilkanSheetUlasan = true
+                                },
+                                onUbahUlasan = booking.ulasan?.let { ulasanLama ->
+                                    {
+                                        viewModel.bersihkanPesanAksi()
+                                        formUlasanViewModel.siapkanUbah(
+                                            ulasanId = ulasanLama.id,
+                                            namaLapangan = namaLapangan,
+                                            ratingAwal = ulasanLama.rating,
+                                            komentarAwal = ulasanLama.komentar,
+                                            subjudul = booking.kodeBooking
+                                        )
+                                        tampilkanSheetUlasan = true
+                                    }
+                                }
                             )
                         }
 
@@ -238,6 +262,23 @@ fun HalamanBookingPelanggan(
             onBerhasil = { pesan ->
                 tampilkanSheetBayar = false
                 kirimPembayaranViewModel.bersihkan()
+                Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show()
+                viewModel.tampilkanPesanSukses(pesan)
+                viewModel.muatBooking(resetHalaman = true)
+            }
+        )
+    }
+
+    if (tampilkanSheetUlasan) {
+        SheetFormUlasan(
+            viewModel = formUlasanViewModel,
+            onTutup = {
+                tampilkanSheetUlasan = false
+                formUlasanViewModel.bersihkan()
+            },
+            onBerhasil = { pesan ->
+                tampilkanSheetUlasan = false
+                formUlasanViewModel.bersihkan()
                 Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show()
                 viewModel.tampilkanPesanSukses(pesan)
                 viewModel.muatBooking(resetHalaman = true)
