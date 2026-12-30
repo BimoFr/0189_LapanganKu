@@ -357,3 +357,109 @@ fun KartuUlasan(
         }
     }
 }
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SheetFormUlasan(
+    viewModel: FormUlasanViewModel,
+    onTutup: () -> Unit,
+    onBerhasil: (String) -> Unit
+) {
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
+    ModalBottomSheet(
+        onDismissRequest = { if (!uiState.sedangMenyimpan) onTutup() },
+        sheetState = sheetState,
+        containerColor = SurfaceWhite,
+        shape = MaterialTheme.shapes.extraLarge
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = SpasiLapangan.xl,
+                    end = SpasiLapangan.xl,
+                    bottom = SpasiLapangan.xl
+                ),
+            verticalArrangement = Arrangement.spacedBy(SpasiLapangan.md)
+        ) {
+            Column {
+                Text(
+                    text = if (uiState.adalahModeUbah) "Ubah Ulasan" else "Tulis Ulasan",
+                    style = MaterialTheme.typography.titleLarge,
+                    color = SlateInk
+                )
+                if (uiState.namaLapangan.isNotBlank()) {
+                    Spacer(modifier = Modifier.height(2.dp))
+                    Text(
+                        text = buildString {
+                            append(uiState.namaLapangan)
+                            if (uiState.subjudul.isNotBlank()) {
+                                append(" · ")
+                                append(uiState.subjudul)
+                            }
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = EmeraldPrimary
+                    )
+                }
+            }
+
+            HorizontalDivider(color = BorderHairline)
+
+            Surface(
+                color = SurfaceSubtle,
+                shape = MaterialTheme.shapes.medium,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(vertical = SpasiLapangan.md, horizontal = SpasiLapangan.sm),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    Text(
+                        text = "Bagaimana pengalaman bermain Anda?",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = SlateSecondary
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    PemilihBintangRating(
+                        rating = uiState.rating,
+                        onPilihRating = viewModel::pilihRating,
+                        enabled = !uiState.sedangMenyimpan
+                    )
+                }
+            }
+
+            uiState.errorRating?.let { err ->
+                BannerPesan(pesan = err, jenis = JenisBanner.ERROR)
+            }
+
+            InputTeksLapangan(
+                nilai = uiState.komentar,
+                onNilaiChange = viewModel::updateKomentar,
+                label = "Komentar (opsional)",
+                placeholder = "Ceritakan kondisi lantai, pencahayaan, atau pelayanan lapangan...",
+                pesanError = uiState.errorKomentar,
+                teksBantuan = "${uiState.komentar.trim().length}/500 karakter",
+                enabled = !uiState.sedangMenyimpan,
+                singleLine = false,
+                modifier = Modifier.heightIn(min = 112.dp)
+            )
+
+            uiState.pesanError?.let { pesan ->
+                BannerPesan(pesan = pesan, jenis = JenisBanner.ERROR)
+            }
+
+            Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+
+            TombolUtama(
+                teks = if (uiState.adalahModeUbah) "Simpan Perubahan" else "Kirim Ulasan",
+                onClick = { viewModel.simpan(onBerhasil) },
+                sedangMemuat = uiState.sedangMenyimpan
+            )
+        }
+    }
+}
