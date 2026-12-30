@@ -190,3 +190,170 @@ fun PemilihBintangRating(
         }
     }
 }
+
+@Composable
+fun KartuUlasan(
+    ulasan: DataUlasan,
+    adalahMilikSendiri: Boolean,
+    adalahAdmin: Boolean,
+    onUbah: () -> Unit,
+    onHapus: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val namaPengulas = ulasan.user?.nama?.takeIf { it.isNotBlank() } ?: "Pelanggan #${ulasan.userId}"
+    val inisial = namaPengulas.trim().split(Regex("\\s+")).filter { it.isNotBlank() }.let { kata ->
+        when {
+            kata.isEmpty() -> "P"
+            kata.size == 1 -> kata.first().take(2).uppercase()
+            else -> "${kata.first().first()}${kata.last().first()}".uppercase()
+        }
+    }
+    val bisaUbah = !adalahAdmin && adalahMilikSendiri
+    val bisaHapus = adalahAdmin || adalahMilikSendiri
+
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = SurfaceWhite),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (bisaUbah) EmeraldPrimary.copy(alpha = 0.35f) else BorderHairline
+        ),
+        elevation = CardDefaults.cardElevation(defaultElevation = ElevasiLapangan.datar)
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(SpasiLapangan.md)
+        ) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+            ) {
+                Surface(
+                    color = if (bisaUbah) EmeraldContainer else SurfaceSubtle,
+                    shape = CircleShape,
+                    modifier = Modifier.size(36.dp)
+                ) {
+                    Box(contentAlignment = Alignment.Center) {
+                        Text(
+                            text = inisial,
+                            style = MaterialTheme.typography.labelMedium,
+                            fontWeight = FontWeight.Bold,
+                            color = if (bisaUbah) OnEmeraldContainer else SlateSecondary
+                        )
+                    }
+                }
+
+                Column(modifier = Modifier.weight(1f)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        Text(
+                            text = namaPengulas,
+                            style = MaterialTheme.typography.titleSmall,
+                            color = SlateInk,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                        if (bisaUbah) {
+                            Surface(
+                                color = EmeraldTint,
+                                shape = RoundedCornerShape(50)
+                            ) {
+                                Text(
+                                    text = "Anda",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = OnEmeraldContainer,
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                )
+                            }
+                        }
+                    }
+                    Text(
+                        text = formatTanggal(ulasan.createdAt),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = SlateMuted
+                    )
+                }
+
+                BarisBintangStatis(rating = ulasan.rating, ukuranBintang = 15.dp)
+            }
+
+            if (!ulasan.komentar.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                Text(
+                    text = ulasan.komentar,
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = SlateSecondary
+                )
+            } else {
+                Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+                Text(
+                    text = "Tidak ada komentar tertulis.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = SlateMuted
+                )
+            }
+
+            if (bisaUbah || bisaHapus) {
+                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                HorizontalDivider(color = BorderHairline)
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                ) {
+                    if (bisaUbah) {
+                        OutlinedButton(
+                            onClick = onUbah,
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, BorderHairline),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Edit,
+                                contentDescription = null,
+                                tint = SlateInk,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "Ubah",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = SlateInk
+                            )
+                        }
+                    }
+
+                    if (bisaHapus) {
+                        OutlinedButton(
+                            onClick = onHapus,
+                            shape = MaterialTheme.shapes.small,
+                            border = BorderStroke(1.dp, ErrorMutedRed.copy(alpha = 0.35f)),
+                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp),
+                            modifier = Modifier.weight(1f)
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Delete,
+                                contentDescription = null,
+                                tint = ErrorMutedRed,
+                                modifier = Modifier.size(15.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = if (adalahAdmin) "Hapus (Moderasi)" else "Hapus",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = ErrorMutedRed
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
