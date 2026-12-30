@@ -142,3 +142,51 @@ fun BarisBintangStatis(
         }
     }
 }
+
+@Composable
+fun PemilihBintangRating(
+    rating: Int,
+    onPilihRating: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    val labelRating = when (rating) {
+        1 -> "Sangat Kurang"
+        2 -> "Kurang"
+        3 -> "Cukup Baik"
+        4 -> "Baik"
+        5 -> "Sangat Baik"
+        else -> ""
+    }
+
+    Column(
+        modifier = modifier.fillMaxWidth(),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            for (i in 1..5) {
+                IconButton(
+                    onClick = { if (enabled) onPilihRating(i) },
+                    enabled = enabled
+                ) {
+                    Icon(
+                        imageVector = if (i <= rating) Icons.Rounded.Star else Icons.Rounded.StarBorder,
+                        contentDescription = "Rating $i bintang",
+                        tint = if (i <= rating) WarningAmber else SlateMuted,
+                        modifier = Modifier.size(34.dp)
+                    )
+                }
+            }
+        }
+        if (labelRating.isNotEmpty()) {
+            Text(
+                text = "$rating / 5 ·$labelRating",
+                style = MaterialTheme.typography.labelLarge,
+                color = SlateInk
+            )
+        }
+    }
+}
