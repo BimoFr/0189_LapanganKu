@@ -7,6 +7,7 @@ import com.example.lapanganku.apiservice.ServiceApiBooking
 import com.example.lapanganku.apiservice.ServiceApiLapangan
 import com.example.lapanganku.apiservice.ServiceApiPembayaran
 import com.example.lapanganku.apiservice.ServiceApiSlot
+import com.example.lapanganku.apiservice.ServiceApiUlasan
 import com.jakewharton.retrofit2.converter.kotlinx.serialization.asConverterFactory
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
@@ -36,6 +37,7 @@ interface ContainerApp {
     val repositoriSlot: RepositoriSlot
     val repositoriBooking: RepositoriBooking
     val repositoriPembayaran: RepositoriPembayaran
+    val repositoriUlasan: RepositoriUlasan
     val retrofitTerproteksi: Retrofit
 }
 
@@ -104,6 +106,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
         retrofitTerproteksi.create(ServiceApiPembayaran::class.java)
     }
 
+    private val serviceApiUlasan: ServiceApiUlasan by lazy {
+        retrofitTerproteksi.create(ServiceApiUlasan::class.java)
+    }
+
     override val repositoriAuth: RepositoriAuth by lazy {
         JaringanRepositoriAuth(serviceApiAuth, tokenManager)
     }
@@ -122,6 +128,10 @@ class DefaultContainerApp(context: Context) : ContainerApp {
 
     override val repositoriPembayaran: RepositoriPembayaran by lazy {
         JaringanRepositoriPembayaran(serviceApiPembayaran)
+    }
+
+    override val repositoriUlasan: RepositoriUlasan by lazy {
+        JaringanRepositoriUlasan(serviceApiUlasan)
     }
 }
 
