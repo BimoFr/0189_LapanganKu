@@ -33,3 +33,24 @@ interface RepositoriUlasan {
         ulasanId: Int
     ): Response<ResponseDasar>
 }
+
+class JaringanRepositoriUlasan(
+    private val serviceApiUlasan: ServiceApiUlasan
+) : RepositoriUlasan {
+
+    override suspend fun ambilUlasanByLapangan(
+        lapanganId: Int,
+        rating: Int?,
+        query: String?,
+        page: Int,
+        limit: Int
+    ): Response<ResponseApi<List<DataUlasan>>> {
+        return serviceApiUlasan.ambilUlasanByLapangan(
+            lapanganId = lapanganId,
+            rating = rating?.takeIf { it in 1..5 },
+            query = query?.trim()?.takeIf { it.isNotBlank() },
+            page = page,
+            limit = limit
+        )
+    }
+}
