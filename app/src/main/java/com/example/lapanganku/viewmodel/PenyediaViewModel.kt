@@ -18,7 +18,8 @@ object PenyediaViewModel {
         initializer {
             DetailLapanganViewModel(
                 aplikasiLapanganKu().container.repositoriLapangan,
-                aplikasiLapanganKu().container.repositoriSlot
+                aplikasiLapanganKu().container.repositoriSlot,
+                aplikasiLapanganKu().container.repositoriUlasan
             )
         }
         initializer { FormLapanganViewModel(aplikasiLapanganKu().container.repositoriLapangan) }
@@ -33,5 +34,6 @@ object PenyediaViewModel {
         initializer { DaftarBookingViewModel(aplikasiLapanganKu().container.repositoriBooking) }
         initializer { KirimPembayaranViewModel(aplikasiLapanganKu().container.repositoriPembayaran) }
         initializer { DaftarPembayaranViewModel(aplikasiLapanganKu().container.repositoriPembayaran) }
+        initializer { FormUlasanViewModel(aplikasiLapanganKu().container.repositoriUlasan) }
     }
 }
