@@ -45,7 +45,7 @@ fun LapanganTopAppBar(
                 )
             },
             scrollBehavior = scrollBehavior,
-            colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
+            colors = TopAppBarDefaults.topAppBarColors(
                 containerColor = SurfaceWhite,
                 scrolledContainerColor = SurfaceWhite,
                 titleContentColor = SlateInk,
