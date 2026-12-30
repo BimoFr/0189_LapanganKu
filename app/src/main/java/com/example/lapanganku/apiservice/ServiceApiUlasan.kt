@@ -1,6 +1,7 @@
 package com.example.lapanganku.apiservice
 
 import com.example.lapanganku.modeldata.CreateUlasanRequest
+import com.example.lapanganku.modeldata.DataDaftarUlasan
 import com.example.lapanganku.modeldata.DataUlasan
 import com.example.lapanganku.modeldata.ResponseApi
 import com.example.lapanganku.modeldata.ResponseDasar
@@ -23,7 +24,7 @@ interface ServiceApiUlasan {
         @Query("q") query: String? = null,
         @Query("page") page: Int = 1,
         @Query("limit") limit: Int = 20
-    ): Response<ResponseApi<List<DataUlasan>>>
+    ): Response<ResponseApi<DataDaftarUlasan>>
 
     @POST("ulasan")
     suspend fun tambahUlasan(
