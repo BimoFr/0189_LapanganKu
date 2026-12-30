@@ -41,4 +41,40 @@ class FormUlasanViewModel(
             komentar = ""
         )
     }
+
+    fun siapkanUbah(
+        ulasanId: Int,
+        namaLapangan: String,
+        ratingAwal: Int,
+        komentarAwal: String?,
+        subjudul: String = ""
+    ) {
+        _uiState.value = UIStateFormUlasan(
+            ulasanId = ulasanId,
+            bookingId = null,
+            subjudul = subjudul,
+            namaLapangan = namaLapangan,
+            rating = ratingAwal.coerceIn(1, 5),
+            komentar = komentarAwal.orEmpty()
+        )
+    }
+
+    fun pilihRating(ratingBaru: Int) {
+        if (ratingBaru !in 1..5) return
+        _uiState.update { it.copy(rating = ratingBaru, errorRating = null, pesanError = null) }
+    }
+
+    fun updateKomentar(nilai: String) {
+        _uiState.update {
+            it.copy(
+                komentar = nilai,
+                errorKomentar = if (nilai.trim().length > 500) {
+                    "Komentar maksimal 500 karakter"
+                } else {
+                    null
+                },
+                pesanError = null
+            )
+        }
+    }
 }
