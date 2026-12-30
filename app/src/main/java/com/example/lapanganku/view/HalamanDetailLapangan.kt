@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.lapanganku.R
+import com.example.lapanganku.modeldata.DataUlasan
 import com.example.lapanganku.repositori.KonfigurasiApi
 import com.example.lapanganku.ui.theme.BackgroundOffWhite
 import com.example.lapanganku.ui.theme.BorderHairline
@@ -61,6 +63,7 @@ import com.example.lapanganku.ui.theme.SurfaceSubtle
 import com.example.lapanganku.ui.theme.SurfaceWhite
 import com.example.lapanganku.viewmodel.BuatBookingViewModel
 import com.example.lapanganku.viewmodel.DetailLapanganViewModel
+import com.example.lapanganku.viewmodel.FormUlasanViewModel
 import com.example.lapanganku.viewmodel.PenyediaViewModel
 import com.example.lapanganku.viewmodel.formatJam
 import com.example.lapanganku.viewmodel.formatRupiah
@@ -71,12 +74,14 @@ import com.example.lapanganku.viewmodel.formatTanggal
 fun HalamanDetailLapangan(
     lapanganId: Int,
     adalahAdmin: Boolean,
+    userIdSaatIni: Int = 0,
     onKembali: () -> Unit,
     onUbahLapangan: ((Int) -> Unit)? = null,
     onBookingBerhasil: () -> Unit = {},
     modifier: Modifier = Modifier,
     viewModel: DetailLapanganViewModel = viewModel(factory = PenyediaViewModel.Factory),
-    buatBookingViewModel: BuatBookingViewModel = viewModel(factory = PenyediaViewModel.Factory)
+    buatBookingViewModel: BuatBookingViewModel = viewModel(factory = PenyediaViewModel.Factory),
+    formUlasanViewModel: FormUlasanViewModel = viewModel(factory = PenyediaViewModel.Factory)
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val bookingState by buatBookingViewModel.uiState.collectAsStateWithLifecycle()
@@ -84,6 +89,8 @@ fun HalamanDetailLapangan(
 
     var tampilkanKalender by rememberSaveable { mutableStateOf(false) }
     var tampilkanSheetBooking by rememberSaveable { mutableStateOf(false) }
+    var tampilkanSheetEditUlasan by rememberSaveable { mutableStateOf(false) }
+    var ulasanUntukDihapus by remember { mutableStateOf<DataUlasan?>(null) }
 
     LaunchedEffect(lapanganId) {
         viewModel.muatDetail(lapanganId)
@@ -320,27 +327,21 @@ fun HalamanDetailLapangan(
 
                         // Kartu Jadwal & Slot Tersedia (REQ-14, REQ-16)
                         KartuPermukaan {
-                            Row(
-                                modifier = Modifier.fillMaxWidth(),
-                                horizontalArrangement = Arrangement.SpaceBetween,
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Column {
-                                    Text(
-                                        text = "Jadwal & Slot Lapangan",
-                                        style = MaterialTheme.typography.titleMedium,
-                                        color = SlateInk
-                                    )
-                                    Text(
-                                        text = if (adalahAdmin) {
-                                            "Pratinjau jadwal yang terdaftar untuk lapangan ini"
-                                        } else {
-                                            "Pilih tanggal & jam tersedia (maks. 92 hari ke depan)"
-                                        },
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = SlateMuted
-                                    )
-                                }
+                            Column {
+                                Text(
+                                    text = "Jadwal & Slot Lapangan",
+                                    style = MaterialTheme.typography.titleMedium,
+                                    color = SlateInk
+                                )
+                                Text(
+                                    text = if (adalahAdmin) {
+                                        "Pratinjau jadwal yang terdaftar untuk lapangan ini"
+                                    } else {
+                                        "Pilih tanggal & jam tersedia (maks. 92 hari ke depan)"
+                                    },
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = SlateMuted
+                                )
                             }
 
                             Spacer(modifier = Modifier.height(SpasiLapangan.md))
@@ -486,12 +487,174 @@ fun HalamanDetailLapangan(
                             )
                         }
 
-                        // Informasi Kesiapan Modul Ulasan
-                        if (!adalahAdmin) {
-                            BannerPesan(
-                                pesan = "Daftar ulasan dan rating pelanggan akan ditampilkan di bagian ini pada Modul Ulasan (REQ-28).",
-                                jenis = JenisBanner.INFO
+                        // Kartu Ulasan & Rating Pelanggan (REQ-28, REQ-29, REQ-30)
+                        KartuPermukaan {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(
+                                        text = "Ulasan & Rating",
+                                        style = MaterialTheme.typography.titleMedium,
+                                        color = SlateInk
+                                    )
+                                    Text(
+                                        text = if (adalahAdmin) {
+                                            "Pantau dan moderasi ulasan pelanggan"
+                                        } else {
+                                            "Tulis ulasan dari tab Booking setelah sesi selesai"
+                                        },
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = SlateMuted
+                                    )
+                                }
+                                BarisRating(
+                                    rataRataRating = lapangan.rataRataRating,
+                                    totalUlasan = lapangan.totalUlasan,
+                                    latarPill = true
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                            BarPencarianLapangan(
+                                query = uiState.queryUlasan,
+                                onQueryChange = viewModel::updateQueryUlasan,
+                                onCari = viewModel::cariUlasan,
+                                onBersihkan = viewModel::bersihkanPencarianUlasan,
+                                placeholder = "Cari komentar atau nama pengulas..."
                             )
+
+                            Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+
+                            BarFilterRatingUlasan(
+                                ratingTerpilih = uiState.filterRating,
+                                onPilihRating = viewModel::pilihFilterRating
+                            )
+
+                            uiState.pesanAksiUlasan?.let { pesan ->
+                                Spacer(modifier = Modifier.height(SpasiLapangan.md))
+                                BannerPesan(
+                                    pesan = pesan,
+                                    jenis = if (uiState.aksiUlasanGagal) JenisBanner.ERROR else JenisBanner.SUKSES
+                                )
+                            }
+
+                            Spacer(modifier = Modifier.height(SpasiLapangan.md))
+
+                            when {
+                                uiState.sedangMemuatUlasan && uiState.daftarUlasan.isEmpty() -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = SpasiLapangan.xl),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(
+                                            color = EmeraldPrimary,
+                                            strokeWidth = 2.5.dp,
+                                            modifier = Modifier.size(30.dp)
+                                        )
+                                    }
+                                }
+
+                                uiState.pesanErrorUlasan != null && uiState.daftarUlasan.isEmpty() -> {
+                                    BannerPesan(
+                                        pesan = uiState.pesanErrorUlasan!!,
+                                        jenis = JenisBanner.ERROR
+                                    )
+                                    Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+                                    TextButton(onClick = { viewModel.muatUlasan(resetHalaman = true) }) {
+                                        Text(
+                                            text = "Muat Ulang Ulasan",
+                                            color = EmeraldPrimary,
+                                            style = MaterialTheme.typography.labelLarge
+                                        )
+                                    }
+                                }
+
+                                uiState.daftarUlasan.isEmpty() -> {
+                                    Surface(
+                                        color = SurfaceSubtle,
+                                        shape = MaterialTheme.shapes.medium,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Column(
+                                            horizontalAlignment = Alignment.CenterHorizontally,
+                                            modifier = Modifier.padding(SpasiLapangan.lg)
+                                        ) {
+                                            Text(
+                                                text = "Belum ada ulasan",
+                                                style = MaterialTheme.typography.titleSmall,
+                                                color = SlateInk
+                                            )
+                                            Spacer(modifier = Modifier.height(4.dp))
+                                            Text(
+                                                text = if (uiState.filterRating != null || uiState.queryUlasan.isNotBlank()) {
+                                                    "Tidak ada ulasan yang cocok dengan filter saat ini."
+                                                } else {
+                                                    "Jadilah yang pertama memberikan ulasan setelah bermain di lapangan ini."
+                                                },
+                                                style = MaterialTheme.typography.bodySmall,
+                                                color = SlateSecondary
+                                            )
+                                        }
+                                    }
+                                }
+
+                                else -> {
+                                    Column(
+                                        verticalArrangement = Arrangement.spacedBy(SpasiLapangan.sm)
+                                    ) {
+                                        uiState.daftarUlasan.forEach { ulasan ->
+                                            KartuUlasan(
+                                                ulasan = ulasan,
+                                                adalahMilikSendiri = !adalahAdmin && userIdSaatIni > 0 && ulasan.userId == userIdSaatIni,
+                                                adalahAdmin = adalahAdmin,
+                                                onUbah = {
+                                                    viewModel.bersihkanPesanAksiUlasan()
+                                                    formUlasanViewModel.siapkanUbah(
+                                                        ulasanId = ulasan.id,
+                                                        namaLapangan = lapangan.nama,
+                                                        ratingAwal = ulasan.rating,
+                                                        komentarAwal = ulasan.komentar
+                                                    )
+                                                    tampilkanSheetEditUlasan = true
+                                                },
+                                                onHapus = {
+                                                    viewModel.bersihkanPesanAksiUlasan()
+                                                    ulasanUntukDihapus = ulasan
+                                                }
+                                            )
+                                        }
+
+                                        if (uiState.halamanUlasan < uiState.totalHalamanUlasan) {
+                                            Spacer(modifier = Modifier.height(SpasiLapangan.xs))
+                                            if (uiState.sedangMuatLanjutanUlasan) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .fillMaxWidth()
+                                                        .padding(vertical = SpasiLapangan.sm),
+                                                    contentAlignment = Alignment.Center
+                                                ) {
+                                                    CircularProgressIndicator(
+                                                        color = EmeraldPrimary,
+                                                        strokeWidth = 2.5.dp,
+                                                        modifier = Modifier.size(26.dp)
+                                                    )
+                                                }
+                                            } else {
+                                                TombolSekunder(
+                                                    teks = "Muat Ulasan Lainnya",
+                                                    onClick = { viewModel.muatUlasan(resetHalaman = false) }
+                                                )
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }
                     }
                 }
@@ -529,6 +692,46 @@ fun HalamanDetailLapangan(
                 viewModel.muatSlot()
                 onBookingBerhasil()
             }
+        )
+    }
+
+    if (tampilkanSheetEditUlasan) {
+        SheetFormUlasan(
+            viewModel = formUlasanViewModel,
+            onTutup = {
+                tampilkanSheetEditUlasan = false
+                formUlasanViewModel.bersihkan()
+            },
+            onBerhasil = { pesan ->
+                tampilkanSheetEditUlasan = false
+                formUlasanViewModel.bersihkan()
+                Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show()
+                viewModel.tampilkanPesanSuksesUlasan(pesan)
+                viewModel.muatUlangSetelahUlasan()
+            }
+        )
+    }
+
+    ulasanUntukDihapus?.let { target ->
+        val namaTarget = target.user?.nama?.takeIf { it.isNotBlank() } ?: "pelanggan ini"
+        DialogKonfirmasi(
+            judul = if (adalahAdmin) "Hapus Ulasan (Moderasi)" else "Hapus Ulasan",
+            pesan = if (adalahAdmin) {
+                "Yakin ingin menghapus ulasan dari $namaTarget? Rata-rata rating lapangan akan dihitung ulang secara otomatis."
+            } else {
+                "Yakin ingin menghapus ulasan Anda? Rata-rata rating lapangan akan diperbarui otomatis."
+            },
+            labelKonfirmasi = "Hapus",
+            labelBatal = stringResource(R.string.batal),
+            destruktif = true,
+            onKonfirmasi = {
+                val idTarget = target.id
+                ulasanUntukDihapus = null
+                viewModel.hapusUlasan(idTarget) { pesan ->
+                    Toast.makeText(context, pesan, Toast.LENGTH_SHORT).show()
+                }
+            },
+            onBatal = { ulasanUntukDihapus = null }
         )
     }
 }
