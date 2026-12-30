@@ -218,14 +218,14 @@ class DetailLapanganViewModel(
                 )
                 val body = response.body()
                 if (response.isSuccessful && body != null) {
-                    val dataBaru = body.data.orEmpty()
+                    val dataBaru = body.data?.ulasan.orEmpty()
                     val meta = body.meta
                     _uiState.update { saatIni ->
                         saatIni.copy(
                             daftarUlasan = if (resetHalaman) dataBaru else saatIni.daftarUlasan + dataBaru,
                             halamanUlasan = meta?.page ?: targetHalaman,
                             totalHalamanUlasan = meta?.totalPages ?: 1,
-                            totalUlasanFilter = meta?.totalData ?: dataBaru.size,
+                            totalUlasanFilter = meta?.totalData ?: body.data?.totalUlasan ?: dataBaru.size,
                             sedangMemuatUlasan = false,
                             sedangMuatLanjutanUlasan = false,
                             pesanErrorUlasan = null
