@@ -53,4 +53,38 @@ class JaringanRepositoriUlasan(
             limit = limit
         )
     }
+
+    override suspend fun tambahUlasan(
+        bookingId: Int,
+        rating: Int,
+        komentar: String?
+    ): Response<ResponseApi<DataUlasan>> {
+        return serviceApiUlasan.tambahUlasan(
+            CreateUlasanRequest(
+                bookingId = bookingId,
+                rating = rating,
+                komentar = komentar?.trim()?.takeIf { it.isNotBlank() }
+            )
+        )
+    }
+
+    override suspend fun ubahUlasan(
+        ulasanId: Int,
+        rating: Int,
+        komentar: String?
+    ): Response<ResponseApi<DataUlasan>> {
+        return serviceApiUlasan.ubahUlasan(
+            ulasanId = ulasanId,
+            request = UpdateUlasanRequest(
+                rating = rating,
+                komentar = komentar?.trim()?.takeIf { it.isNotBlank() }
+            )
+        )
+    }
+
+    override suspend fun hapusUlasan(
+        ulasanId: Int
+    ): Response<ResponseDasar> {
+        return serviceApiUlasan.hapusUlasan(ulasanId)
+    }
 }
