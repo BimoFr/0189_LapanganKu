@@ -2,6 +2,7 @@ package com.example.lapanganku.repositori
 
 import com.example.lapanganku.apiservice.ServiceApiUlasan
 import com.example.lapanganku.modeldata.CreateUlasanRequest
+import com.example.lapanganku.modeldata.DataDaftarUlasan
 import com.example.lapanganku.modeldata.DataUlasan
 import com.example.lapanganku.modeldata.ResponseApi
 import com.example.lapanganku.modeldata.ResponseDasar
@@ -15,7 +16,7 @@ interface RepositoriUlasan {
         query: String? = null,
         page: Int = 1,
         limit: Int = 20
-    ): Response<ResponseApi<List<DataUlasan>>>
+    ): Response<ResponseApi<DataDaftarUlasan>>
 
     suspend fun tambahUlasan(
         bookingId: Int,
@@ -44,7 +45,7 @@ class JaringanRepositoriUlasan(
         query: String?,
         page: Int,
         limit: Int
-    ): Response<ResponseApi<List<DataUlasan>>> {
+    ): Response<ResponseApi<DataDaftarUlasan>> {
         return serviceApiUlasan.ambilUlasanByLapangan(
             lapanganId = lapanganId,
             rating = rating?.takeIf { it in 1..5 },
