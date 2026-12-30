@@ -77,4 +77,32 @@ class FormUlasanViewModel(
             )
         }
     }
+
+    fun bersihkan() {
+        _uiState.value = UIStateFormUlasan()
+    }
+
+    private fun validasi(): Boolean {
+        val state = _uiState.value
+        val errRating = if (state.rating !in 1..5) "Rating harus antara 1 sampai 5" else null
+        val errKomentar = if (state.komentar.trim().length > 500) {
+            "Komentar maksimal 500 karakter"
+        } else {
+            null
+        }
+        val errTarget = if (!state.adalahModeUbah && (state.bookingId == null || state.bookingId <= 0)) {
+            "Data booking untuk ulasan tidak valid"
+        } else {
+            null
+        }
+
+        _uiState.update {
+            it.copy(
+                errorRating = errRating,
+                errorKomentar = errKomentar,
+                pesanError = errTarget
+            )
+        }
+        return errRating == null && errKomentar == null && errTarget == null
+    }
 }
