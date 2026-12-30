@@ -105,4 +105,56 @@ class FormUlasanViewModel(
         }
         return errRating == null && errKomentar == null && errTarget == null
     }
+
+    fun simpan(onBerhasil: (pesan: String) -> Unit) {
+        if (!validasi() || _uiState.value.sedangMenyimpan) return
+
+        viewModelScope.launch {
+            _uiState.update { it.copy(sedangMenyimpan = true, pesanError = null) }
+            try {
+                val state = _uiState.value
+                val response = if (state.ulasanId != null) {
+                    repositoriUlasan.ubahUlasan(
+                        ulasanId = state.ulasanId,
+                        rating = state.rating,
+                        komentar = state.komentar
+                    )
+                } else {
+                    repositoriUlasan.tambahUlasan(
+                        bookingId = state.bookingId!!,
+                        rating = state.rating,
+                        komentar = state.komentar
+                    )
+                }
+
+                if (response.isSuccessful) {
+                    val pesanDefault = if (state.ulasanId != null) {
+                        "Ulasan berhasil diperbarui"
+                    } else {
+                        "Terima kasih! Ulasan berhasil dikirim"
+                    }
+                    val pesan = response.body()?.message?.ifBlank { pesanDefault } ?: pesanDefault
+                    _uiState.update { it.copy(sedangMenyimpan = false) }
+                    onBerhasil(pesan)
+                } else {
+                    val infoError = parseErrorResponse(response)
+                    _uiState.update {
+                        it.copy(
+                            sedangMenyimpan = false,
+                            errorRating = infoError.errorField["rating"],
+                            errorKomentar = infoError.errorField["komentar"],
+                            pesanError = infoError.pesan
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangMenyimpan = false,
+                        pesanError = pesanDariException(e)
+                    )
+                }
+            }
+        }
+    }
 }
