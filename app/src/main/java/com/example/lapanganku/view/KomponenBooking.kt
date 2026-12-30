@@ -19,6 +19,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.AccessTime
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.Cancel
@@ -27,7 +28,6 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DoneAll
 import androidx.compose.material.icons.rounded.Edit
 import androidx.compose.material.icons.rounded.LocationOn
-import androidx.compose.material.icons.automirrored.rounded.Notes
 import androidx.compose.material.icons.rounded.Payments
 import androidx.compose.material.icons.rounded.Person
 import androidx.compose.material.icons.rounded.Star
@@ -132,6 +132,7 @@ fun KartuBookingPelanggan(
     onBayar: (() -> Unit)? = null,
     onHapusPembayaran: (() -> Unit)? = null,
     onUlas: (() -> Unit)? = null,
+    onUbahUlasan: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val statusLower = booking.status.lowercase()
@@ -286,6 +287,46 @@ fun KartuBookingPelanggan(
                 )
             }
 
+            // Ringkasan ulasan yang sudah dikirim pada booking selesai
+            if (statusLower == "selesai" && booking.ulasan != null) {
+                val ulasanBooking = booking.ulasan
+                Spacer(modifier = Modifier.height(SpasiLapangan.sm))
+                Surface(
+                    color = EmeraldTint,
+                    shape = MaterialTheme.shapes.medium,
+                    border = BorderStroke(1.dp, EmeraldPrimary.copy(alpha = 0.25f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Ulasan Anda",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = OnEmeraldContainer
+                            )
+                            BarisBintangStatis(rating = ulasanBooking.rating, ukuranBintang = 14.dp)
+                        }
+                        if (!ulasanBooking.komentar.isNullOrBlank()) {
+                            Text(
+                                text = ulasanBooking.komentar,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = OnEmeraldContainer.copy(alpha = 0.85f),
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+            }
+
             Spacer(modifier = Modifier.height(SpasiLapangan.md))
             HorizontalDivider(color = BorderHairline)
             Spacer(modifier = Modifier.height(SpasiLapangan.sm))
@@ -334,6 +375,29 @@ fun KartuBookingPelanggan(
                             text = "Batalkan",
                             style = MaterialTheme.typography.labelMedium,
                             color = ErrorMutedRed
+                        )
+                    }
+                }
+
+                if (statusLower == "selesai" && booking.ulasan != null && onUbahUlasan != null) {
+                    OutlinedButton(
+                        onClick = onUbahUlasan,
+                        shape = MaterialTheme.shapes.small,
+                        border = BorderStroke(1.dp, EmeraldPrimary),
+                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                        modifier = Modifier.weight(1f)
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Star,
+                            contentDescription = null,
+                            tint = EmeraldPrimary,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text(
+                            text = "Ubah Ulasan",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = EmeraldPrimary
                         )
                     }
                 }
