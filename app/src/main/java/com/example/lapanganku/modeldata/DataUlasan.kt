@@ -1,7 +1,9 @@
 package com.example.lapanganku.modeldata
 
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonNames
 
 @Serializable
 data class DataUlasan(
@@ -14,6 +16,17 @@ data class DataUlasan(
     @SerialName("created_at") val createdAt: String? = null,
     @SerialName("updated_at") val updatedAt: String? = null,
     val user: DataUser? = null
+)
+
+@OptIn(ExperimentalSerializationApi::class)
+@Serializable
+data class DataDaftarUlasan(
+    @SerialName("lapangan_id") val lapanganId: Int = 0,
+    @SerialName("rata_rata_rating") val rataRataRating: Double = 0.0,
+    @SerialName("total_ulasan") val totalUlasan: Int = 0,
+    @SerialName("ulasan")
+    @JsonNames("daftar_ulasan", "items", "rows", "list")
+    val ulasan: List<DataUlasan> = emptyList()
 )
 
 @Serializable
