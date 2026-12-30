@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.lapanganku.modeldata.DataLapangan
 import com.example.lapanganku.modeldata.DataSlot
+import com.example.lapanganku.modeldata.DataUlasan
 import com.example.lapanganku.repositori.RepositoriLapangan
 import com.example.lapanganku.repositori.RepositoriSlot
+import com.example.lapanganku.repositori.RepositoriUlasan
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,12 +22,25 @@ data class UIStateDetailLapangan(
     val tanggalFilter: String? = null,
     val slotTerpilih: DataSlot? = null,
     val sedangMemuatSlot: Boolean = false,
-    val pesanErrorSlot: String? = null
+    val pesanErrorSlot: String? = null,
+    val daftarUlasan: List<DataUlasan> = emptyList(),
+    val queryUlasan: String = "",
+    val filterRating: Int? = null,
+    val halamanUlasan: Int = 1,
+    val totalHalamanUlasan: Int = 1,
+    val totalUlasanFilter: Int = 0,
+    val sedangMemuatUlasan: Boolean = false,
+    val sedangMuatLanjutanUlasan: Boolean = false,
+    val sedangHapusUlasan: Boolean = false,
+    val pesanErrorUlasan: String? = null,
+    val pesanAksiUlasan: String? = null,
+    val aksiUlasanGagal: Boolean = false
 )
 
 class DetailLapanganViewModel(
     private val repositoriLapangan: RepositoriLapangan,
-    private val repositoriSlot: RepositoriSlot
+    private val repositoriSlot: RepositoriSlot,
+    private val repositoriUlasan: RepositoriUlasan
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(UIStateDetailLapangan())
@@ -49,6 +64,7 @@ class DetailLapanganViewModel(
                         )
                     }
                     muatSlot()
+                    muatUlasan(resetHalaman = true)
                 } else {
                     _uiState.update {
                         it.copy(
@@ -64,6 +80,21 @@ class DetailLapanganViewModel(
                         pesanError = pesanDariException(e)
                     )
                 }
+            }
+        }
+    }
+
+    private fun segarkanRingkasanLapangan() {
+        if (idTerakhir <= 0) return
+        viewModelScope.launch {
+            try {
+                val response = repositoriLapangan.ambilDetailLapangan(idTerakhir)
+                val data = response.body()?.data
+                if (response.isSuccessful && data != null) {
+                    _uiState.update { it.copy(lapangan = data) }
+                }
+            } catch (_: Exception) {
+                // Abaikan jika gagal refresh ringan
             }
         }
     }
@@ -131,6 +162,147 @@ class DetailLapanganViewModel(
             val baru = if (saatIni.slotTerpilih?.id == slot?.id) null else slot
             saatIni.copy(slotTerpilih = baru)
         }
+    }
+
+    fun updateQueryUlasan(queryBaru: String) {
+        _uiState.update { it.copy(queryUlasan = queryBaru) }
+    }
+
+    fun cariUlasan() {
+        muatUlasan(resetHalaman = true)
+    }
+
+    fun bersihkanPencarianUlasan() {
+        _uiState.update { it.copy(queryUlasan = "") }
+        muatUlasan(resetHalaman = true)
+    }
+
+    fun pilihFilterRating(rating: Int?) {
+        if (_uiState.value.filterRating == rating) return
+        _uiState.update { it.copy(filterRating = rating) }
+        muatUlasan(resetHalaman = true)
+    }
+
+    fun tampilkanPesanSuksesUlasan(pesan: String) {
+        _uiState.update { it.copy(pesanAksiUlasan = pesan, aksiUlasanGagal = false) }
+    }
+
+    fun bersihkanPesanAksiUlasan() {
+        _uiState.update { it.copy(pesanAksiUlasan = null, aksiUlasanGagal = false) }
+    }
+
+    fun muatUlasan(resetHalaman: Boolean = true) {
+        if (idTerakhir <= 0) return
+        val state = _uiState.value
+        val targetHalaman = if (resetHalaman) 1 else state.halamanUlasan + 1
+
+        if (resetHalaman && state.sedangMemuatUlasan) return
+        if (!resetHalaman && (state.sedangMuatLanjutanUlasan || state.halamanUlasan >= state.totalHalamanUlasan)) return
+
+        viewModelScope.launch {
+            _uiState.update {
+                if (resetHalaman) {
+                    it.copy(sedangMemuatUlasan = true, pesanErrorUlasan = null)
+                } else {
+                    it.copy(sedangMuatLanjutanUlasan = true, pesanAksiUlasan = null)
+                }
+            }
+
+            try {
+                val response = repositoriUlasan.ambilUlasanByLapangan(
+                    lapanganId = idTerakhir,
+                    rating = _uiState.value.filterRating,
+                    query = _uiState.value.queryUlasan,
+                    page = targetHalaman,
+                    limit = 20
+                )
+                val body = response.body()
+                if (response.isSuccessful && body != null) {
+                    val dataBaru = body.data.orEmpty()
+                    val meta = body.meta
+                    _uiState.update { saatIni ->
+                        saatIni.copy(
+                            daftarUlasan = if (resetHalaman) dataBaru else saatIni.daftarUlasan + dataBaru,
+                            halamanUlasan = meta?.page ?: targetHalaman,
+                            totalHalamanUlasan = meta?.totalPages ?: 1,
+                            totalUlasanFilter = meta?.totalData ?: dataBaru.size,
+                            sedangMemuatUlasan = false,
+                            sedangMuatLanjutanUlasan = false,
+                            pesanErrorUlasan = null
+                        )
+                    }
+                } else {
+                    val pesan = parseErrorResponse(response).pesan
+                    _uiState.update {
+                        it.copy(
+                            sedangMemuatUlasan = false,
+                            sedangMuatLanjutanUlasan = false,
+                            pesanErrorUlasan = if (resetHalaman) pesan else null,
+                            pesanAksiUlasan = if (!resetHalaman) pesan else it.pesanAksiUlasan,
+                            aksiUlasanGagal = !resetHalaman
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                val pesan = pesanDariException(e)
+                _uiState.update {
+                    it.copy(
+                        sedangMemuatUlasan = false,
+                        sedangMuatLanjutanUlasan = false,
+                        pesanErrorUlasan = if (resetHalaman) pesan else null,
+                        pesanAksiUlasan = if (!resetHalaman) pesan else it.pesanAksiUlasan,
+                        aksiUlasanGagal = !resetHalaman
+                    )
+                }
+            }
+        }
+    }
+
+    fun hapusUlasan(ulasanId: Int, onBerhasil: (String) -> Unit = {}) {
+        if (_uiState.value.sedangHapusUlasan) return
+        viewModelScope.launch {
+            _uiState.update {
+                it.copy(sedangHapusUlasan = true, pesanAksiUlasan = null, aksiUlasanGagal = false)
+            }
+            try {
+                val response = repositoriUlasan.hapusUlasan(ulasanId)
+                if (response.isSuccessful) {
+                    val pesan = response.body()?.message?.ifBlank { "Ulasan berhasil dihapus" }
+                        ?: "Ulasan berhasil dihapus"
+                    _uiState.update {
+                        it.copy(
+                            sedangHapusUlasan = false,
+                            pesanAksiUlasan = pesan,
+                            aksiUlasanGagal = false
+                        )
+                    }
+                    segarkanRingkasanLapangan()
+                    muatUlasan(resetHalaman = true)
+                    onBerhasil(pesan)
+                } else {
+                    _uiState.update {
+                        it.copy(
+                            sedangHapusUlasan = false,
+                            pesanAksiUlasan = parseErrorResponse(response).pesan,
+                            aksiUlasanGagal = true
+                        )
+                    }
+                }
+            } catch (e: Exception) {
+                _uiState.update {
+                    it.copy(
+                        sedangHapusUlasan = false,
+                        pesanAksiUlasan = pesanDariException(e),
+                        aksiUlasanGagal = true
+                    )
+                }
+            }
+        }
+    }
+
+    fun muatUlangSetelahUlasan() {
+        segarkanRingkasanLapangan()
+        muatUlasan(resetHalaman = true)
     }
 
     fun muatUlang() {
